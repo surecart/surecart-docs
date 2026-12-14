@@ -406,6 +406,17 @@
       },
       "account_seed_body": {
         "properties": {
+          "catalog": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "mixed",
+              "digital",
+              "physical"
+            ],
+            "default": "demo",
+            "description": "The sample catalog to seed. `demo` is one product per feature, each named for the feature it shows. The others are each a store of one kind. `mixed` sells both physical and digital products, `digital` has nothing to ship (licensed software, courses, a membership, downloads), and `physical` ships everything (variants, stock, subscriptions)."
+          },
           "seedables": {
             "type": "array",
             "items": {
@@ -416,7 +427,7 @@
                 "orders"
               ]
             },
-            "description": "The resources to seed on the account. Bumps and orders can only be seeded together with products. Defaults to all of them."
+            "description": "The resources to seed on the account. Defaults to all of them. Bumps and orders are seeded only together with products. Orders are three recent test orders bought from the seeded products. Products come with their collections, if the catalog has any."
           }
         }
       },
@@ -1601,7 +1612,7 @@
             "properties": {
               "action_type": {
                 "type": "string",
-                "description": "The type of action to be performed. Possible values include:\n- `delete_customers`\n- `delete_products`\n"
+                "description": "The type of action to be performed. Possible values include:\n- `archive_bumps`\n- `archive_coupons`\n- `archive_upsell_funnels`\n- `delete_auto_fees`\n- `delete_bumps`\n- `delete_coupons`\n- `delete_customers`\n- `delete_products`\n- `delete_upsell_funnels`\n- `disable_auto_fees`\n- `enable_auto_fees`\n- `unarchive_bumps`\n- `unarchive_coupons`\n- `unarchive_upsell_funnels`\n"
               },
               "record_ids": {
                 "type": "array",
@@ -7150,6 +7161,11 @@
                 "type": "string",
                 "nullable": true,
                 "description": "Instead of attaching a `Media` record, a public URL can be set. If set, this URL will be used to serve the product media asset."
+              },
+              "variant_option": {
+                "type": "string",
+                "nullable": true,
+                "description": "A variant option value, such as `Green`. If set, this product media is only shown while a customer has that value selected. If not set, it is always shown."
               }
             }
           }
@@ -12376,7 +12392,7 @@
           "Account Seeds"
         ],
         "operationId": "seed_account_seed",
-        "description": "Seeds the current account with sample data. An account can only be seeded once.",
+        "description": "Seeds the current account with sample products, from the catalog `catalog` names (the demo catalog when it names none). Order bumps and a few recent test orders are added too, unless `seedables` leaves them out. An account can only be seeded once.",
         "parameters": [],
         "responses": {
           "200": {
