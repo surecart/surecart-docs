@@ -43,7 +43,7 @@
             "properties": {
               "notification_status": {
                 "type": "string",
-                "description": "The current notification status for this abandonded checkout, which can be one of `not_scheduled`, `scheduled`, or `sent`."
+                "description": "The current notification status for this abandoned checkout, which can be one of `not_scheduled`, `scheduled`, or `sent`."
               },
               "portal_url": {
                 "type": "string",
@@ -116,7 +116,7 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "If set to `true` abandonded checkout reminder emails will be sent to customers."
+            "description": "If set to `true` abandoned checkout reminder emails will be sent to customers."
           },
           "first_promotion_notification": {
             "type": "integer",
@@ -403,33 +403,6 @@
             "$ref": "#/components/schemas/model_timestamps"
           }
         ]
-      },
-      "account_seed_body": {
-        "properties": {
-          "catalog": {
-            "type": "string",
-            "enum": [
-              "demo",
-              "mixed",
-              "digital",
-              "physical"
-            ],
-            "default": "demo",
-            "description": "The sample catalog to seed. `demo` is one product per feature, each named for the feature it shows. The others are each a store of one kind. `mixed` sells both physical and digital products, `digital` has nothing to ship (licensed software, courses, a membership, downloads), and `physical` ships everything (variants, stock, subscriptions)."
-          },
-          "seedables": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "products",
-                "bumps",
-                "orders"
-              ]
-            },
-            "description": "The resources to seed on the account. Defaults to all of them. Bumps and orders are seeded only together with products. Orders are three recent test orders bought from the seeded products. Products come with their collections, if the catalog has any."
-          }
-        }
       },
       "activation_base": {
         "properties": {
@@ -1643,47 +1616,6 @@
           }
         ]
       },
-      "bulk_action_body": {
-        "allOf": [
-          {
-            "properties": {
-              "action_type": {
-                "type": "string",
-                "description": "The type of action to be performed. Possible values include:\n- `archive_bumps`\n- `archive_coupons`\n- `archive_upsell_funnels`\n- `delete_auto_fees`\n- `delete_bumps`\n- `delete_coupons`\n- `delete_customers`\n- `delete_products`\n- `delete_upsell_funnels`\n- `disable_auto_fees`\n- `enable_auto_fees`\n- `unarchive_bumps`\n- `unarchive_coupons`\n- `unarchive_upsell_funnels`\n"
-              },
-              "record_ids": {
-                "type": "array",
-                "description": "The id of records to perform the bulk action on."
-              }
-            }
-          }
-        ]
-      },
-      "bulk_action_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "$ref": "#/components/schemas/bulk_action_body"
-          },
-          {
-            "properties": {
-              "skipped_record_ids": {
-                "type": "array",
-                "description": "The array of ids that are skipped due to the action not being applicable to them."
-              },
-              "status": {
-                "type": "string",
-                "description": "The status of the bulk action. Possible values include:\n- `completed`: The bulk action has been executed, possibly with some errors.\n- `invalid`: The bulk action contains no record_ids that support the given action.\n- `pending`: The bulk action is pending and not yet processed.\n- `processing`: The bulk action is currently being processed.\n- `succeeded`: The bulk action has succeeded with no errors for all the supporting record_ids.\n"
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
       "bump_base": {
         "allOf": [
           {
@@ -2185,7 +2117,7 @@
               "abandoned_checkout_enabled": {
                 "type": "boolean",
                 "nullable": true,
-                "description": "If set to `true` abandonded checkout reminder emails will be sent to the customer."
+                "description": "If set to `true` abandoned checkout reminder emails will be sent to the customer."
               },
               "billing_matches_shipping": {
                 "type": "boolean",
@@ -3626,49 +3558,6 @@
           }
         ]
       },
-      "customer_link_body": {
-        "properties": {
-          "customer": {
-            "type": "string",
-            "description": "The UUID of the customer."
-          }
-        }
-      },
-      "customer_link_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "properties": {
-              "customer": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "description": "[Expandable](/api-reference/expanding-responses) – The associated customer ID."
-                  },
-                  {
-                    "$ref": "#/components/schemas/customer_response",
-                    "description": "[Expanded](/api-reference/expanding-responses) – The associated customer object."
-                  }
-                ]
-              },
-              "expired": {
-                "type": "boolean",
-                "description": "Whether or not this customer link is valid."
-              },
-              "first_used_at": {
-                "type": "integer",
-                "nullable": true,
-                "description": "Date when the customer link was first used."
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
       "customer_notification_protocol_body": {
         "properties": {
           "free_order_enabled": {
@@ -4473,142 +4362,6 @@
                     "description": "[Expanded](/api-reference/expanding-responses) – The associated line item object."
                   }
                 ]
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
-      "product_import_body": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/product_body"
-          },
-          {
-            "properties": {
-              "prices": {
-                "type": "array",
-                "description": "Array of prices to create for this product.",
-                "items": {
-                  "$ref": "#/components/schemas/price_base"
-                }
-              },
-              "product_medias": {
-                "type": "array",
-                "description": "Array of product media to attach to this product.",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "url": {
-                      "type": "string",
-                      "description": "The URL of the media to attach."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      "import_products_body": {
-        "properties": {
-          "data": {
-            "type": "array",
-            "description": "Array of products to import.",
-            "items": {
-              "$ref": "#/components/schemas/product_import_body"
-            }
-          }
-        }
-      },
-      "import_coupons_body": {
-        "properties": {
-          "data": {
-            "type": "array",
-            "description": "Array of coupons to import.",
-            "items": {
-              "$ref": "#/components/schemas/coupon_body"
-            }
-          }
-        }
-      },
-      "import_product_collections_body": {
-        "properties": {
-          "data": {
-            "type": "array",
-            "description": "Array of product collections to import.",
-            "items": {
-              "$ref": "#/components/schemas/product_collection_body"
-            }
-          }
-        }
-      },
-      "import_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "properties": {
-              "import_type": {
-                "type": "string",
-                "description": "The type of record imported – one of `customer`, `product`, `coupon`, `purchase`, or `subscription`."
-              },
-              "import_rows": {
-                "type": "array",
-                "description": "A list of associated import rows."
-              },
-              "rows_imported": {
-                "type": "integer",
-                "description": "The number of rows successfully imported."
-              },
-              "status": {
-                "type": "string",
-                "description": "The status of the import – one of `completed`, `invalid`, `pending`, or `processing`."
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
-      "import_row_base": {
-        "properties": {
-          "failure_reason": {
-            "type": "string",
-            "nullable": true,
-            "description": "The reason for the import failure, if applicable."
-          },
-          "import_data": {
-            "type": "object",
-            "description": "The data to be imported."
-          },
-          "import_row_type": {
-            "type": "string",
-            "description": "The type of record to import – one of `coupon` or `product`"
-          },
-          "status": {
-            "type": "string",
-            "description": "The status of the import row – one of `pending`, `succeeded`, or `failed`."
-          }
-        }
-      },
-      "import_row_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "$ref": "#/components/schemas/import_row_base"
-          },
-          {
-            "properties": {
-              "import": {
-                "type": "string",
-                "description": "The UUID of associated import."
               }
             }
           },
@@ -5688,21 +5441,6 @@
         "allOf": [
           {
             "$ref": "#/components/schemas/payment_intent_full_base"
-          },
-          {
-            "properties": {
-              "customer": {
-                "type": "string",
-                "description": "The UUID of the customer."
-              }
-            }
-          }
-        ]
-      },
-      "payment_intent_update_body": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/payment_intent_base"
           },
           {
             "properties": {
@@ -7534,41 +7272,6 @@
         ]
       },
       "public": {
-        "account_response": {
-          "allOf": [
-            {
-              "$ref": "#/components/schemas/model_identifiers"
-            },
-            {
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "description": "The account name."
-                },
-                "slug": {
-                  "type": "string",
-                  "description": "The account slug."
-                }
-              }
-            },
-            {
-              "$ref": "#/components/schemas/model_timestamps"
-            }
-          ]
-        },
-        "checkout_response": {
-          "allOf": [
-            {
-              "$ref": "#/components/schemas/model_identifiers"
-            },
-            {
-              "$ref": "#/components/schemas/checkout_base"
-            },
-            {
-              "$ref": "#/components/schemas/model_timestamps"
-            }
-          ]
-        },
         "click_base": {
           "properties": {
             "referrer": {
@@ -9236,19 +8939,6 @@
           }
         }
       },
-      "static_list_response": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "description": "A string describing the object type returned."
-          },
-          "data": {
-            "type": "array",
-            "description": "An array of objects."
-          }
-        }
-      },
       "shipment_base": {
         "properties": {
           "label_file_type": {
@@ -10061,91 +9751,6 @@
             "$ref": "#/components/schemas/model_timestamps"
           }
         ]
-      },
-      "carrier_account_response": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "example": "carrier_account"
-          },
-          "carrier": {
-            "type": "string",
-            "description": "The carrier token for this account (e.g. `usps`, `fedex`)."
-          },
-          "carrier_name": {
-            "type": "string",
-            "description": "A human-readable name for the carrier (e.g. `USPS`, `FedEx`)."
-          },
-          "service_levels": {
-            "type": "array",
-            "description": "The service levels offered by this carrier account.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "token": {
-                  "type": "string",
-                  "description": "The service level token (e.g. `usps_priority`). Use this to select a service level."
-                },
-                "name": {
-                  "type": "string",
-                  "description": "A human-readable name for the service level (e.g. `Priority Mail`)."
-                }
-              }
-            }
-          }
-        }
-      },
-      "carrier_parcel_template_response": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "example": "carrier_parcel_template"
-          },
-          "carrier_token": {
-            "type": "string",
-            "nullable": true,
-            "description": "The token of the carrier that provides this parcel template (e.g. `usps`, `fedex`), matching the carrier account's `carrier`. Null when the carrier is not connected to this shipping provider."
-          },
-          "carrier_name": {
-            "type": "string",
-            "description": "The display name of the carrier that provides this parcel template (e.g. `USPS`, `FedEx`)."
-          },
-          "carrier_logo_url": {
-            "type": "string",
-            "nullable": true,
-            "description": "URL of the carrier's logo. Null if no logo is available for this carrier."
-          },
-          "name": {
-            "type": "string",
-            "description": "The name of the carrier parcel template (e.g. `FedEx® Small Box (S1)`)."
-          },
-          "token": {
-            "type": "string",
-            "description": "The unique string representation of the carrier parcel template. Use this to select it."
-          },
-          "length": {
-            "type": "string",
-            "description": "The length of the package, in units specified by `distance_unit`."
-          },
-          "width": {
-            "type": "string",
-            "description": "The width of the package, in units specified by `distance_unit`."
-          },
-          "height": {
-            "type": "string",
-            "description": "The height of the package, in units specified by `distance_unit`."
-          },
-          "distance_unit": {
-            "type": "string",
-            "description": "The measure unit used for length, width, and height – one of `cm`, `in`, `ft`, `m`, `mm`, `yd`."
-          },
-          "is_variable_dimensions": {
-            "type": "boolean",
-            "description": "True if the carrier parcel template allows custom dimensions, such as USPS Softpack."
-          }
-        }
       },
       "shipping_rate_amount_calculatable": {
         "type": "object",
@@ -11611,32 +11216,6 @@
           }
         ]
       },
-      "user_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "properties": {
-              "email": {
-                "type": "string",
-                "description": "The email address of the user."
-              },
-              "first_name": {
-                "type": "string",
-                "description": "The first name of the user."
-              },
-              "last_name": {
-                "type": "string",
-                "description": "The last name of the user."
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
       "variant_base": {
         "allOf": [
           {
@@ -12042,53 +11621,6 @@
           }
         ]
       },
-      "verification_code_body": {
-        "properties": {
-          "email": {
-            "type": "string",
-            "description": "The email to send the verification code to."
-          }
-        }
-      },
-      "verification_code_verify_body": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "description": "The code that was sent to the email."
-          },
-          "email": {
-            "type": "string",
-            "description": "The email the verification code was sent to."
-          }
-        }
-      },
-      "verification_code_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "properties": {
-              "email": {
-                "type": "string",
-                "description": "The email the verification code was sent to."
-              },
-              "verified": {
-                "type": "boolean",
-                "description": "Whether or not this verification code has been verified."
-              },
-              "verified_at": {
-                "type": "integer",
-                "nullable": true,
-                "description": "Date when the verification code was verified."
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
       "warehouse_base": {
         "properties": {
           "label": {
@@ -12213,8 +11745,8 @@
   },
   "tags": [
     {
-      "name": "Abandonded Checkouts",
-      "description": "An abandonded checkout represents a customer's most recent incomplete checkout.\nWhen a checkout is associated with a customer and is left unpaid for 30 minutes a corresponding abandoned checkout is created. Only one abandoned checkout will be created per customer every 10 days."
+      "name": "Abandoned Checkouts",
+      "description": "An abandoned checkout represents a customer's most recent incomplete checkout.\nWhen a checkout is associated with a customer and is left unpaid for 30 minutes a corresponding abandoned checkout is created. Only one abandoned checkout will be created per customer every 10 days."
     },
     {
       "name": "Abandoned Checkout Protocols",
@@ -12257,10 +11789,6 @@
       "description": "A brand represents the design and branding settings for an account."
     },
     {
-      "name": "Bulk Actions",
-      "description": "A bulk action is a way to perform a single action on multiple resources at once."
-    },
-    {
       "name": "Bumps",
       "description": "A bump represents a price that will be conditionally recommended to customers during checkout. Bumps are displayed below the checkout summary and offer an easy way to add additional products to the checkout. They are a more powerful alternative to swaps, but they are more intrusive to the checkout experience."
     },
@@ -12291,10 +11819,6 @@
     {
       "name": "Coupons",
       "description": "A coupon contains information about a percent-off or amount-off discount.\nThe coupon object can be used to discount either one-time payments or subscriptions. There are some additional parameters that apply to subscriptions, but are not applicable to one-time payments, such as duration. Regardless of what duration is set to, it only applies once for one-time payments."
-    },
-    {
-      "name": "Customer Links",
-      "description": "Customer links are temporary objects that allow access to customers through email lookup.\nEach customer link is valid for the greater of 1 hour after it's `created_at` time or 1 hour after it's `first_used_at` time. This means that if a customer link is not used within the first hour it expires. If a customer link is used within the first hour then it is valid for another hour starting from the time it was first used. So, a customer link that is used 30min after it's created will be valid for a total of 1hr 30min."
     },
     {
       "name": "Customer Notification Protocols",
@@ -12335,10 +11859,6 @@
     {
       "name": "Fulfillments",
       "description": "A fulfillment represents a shipment of products within an order to a customer."
-    },
-    {
-      "name": "Imports",
-      "description": "Imports allow you to upload raw data into your SureCart account to batch create customers, products, subscriptions, etc."
     },
     {
       "name": "Invoices",
@@ -12553,20 +12073,12 @@
       "description": "Variant options represent the custom properties of a product – i.e. `Size`, `Color`, etc."
     },
     {
-      "name": "Variant Values",
-      "description": "Variant values represent the custom values of a specific variant option. For example, a variant option named `Color` could have variant values of `Red` and `Blue`."
-    },
-    {
       "name": "Variants",
       "description": "A variant represents one version of a product with several options. Each product can have a maximum of three variant options and a maximum of 100 variants."
     },
     {
       "name": "Warehouses",
       "description": "A warehouse represents a \"ship from\" address that can be set as the account default for outbound shipments."
-    },
-    {
-      "name": "Verification Codes",
-      "description": "Verification codes are short-lived authentication codes that can be used to verify access to an email address. They provide a secure way of granting access to the customer portal without requiring the customer to have a password.\nEach verification code is valid for 10 minutes, and you are limited to creating 1 every minute per email address."
     },
     {
       "name": "Webhook Endpoints",
@@ -12680,10 +12192,10 @@
       "get": {
         "summary": "List",
         "tags": [
-          "Abandonded Checkouts"
+          "Abandoned Checkouts"
         ],
-        "operationId": "list_abandonded_checkout",
-        "description": "Returns a list of your abandonded checkouts.",
+        "operationId": "list_abandoned_checkout",
+        "description": "Returns a list of your abandoned checkouts.",
         "parameters": [
           {
             "name": "customer_ids[]",
@@ -12804,10 +12316,10 @@
       "get": {
         "summary": "Retrieve",
         "tags": [
-          "Abandonded Checkouts"
+          "Abandoned Checkouts"
         ],
-        "operationId": "retrieve_abandonded_checkout",
-        "description": "Retrieves details of a specific abandonded checkout.",
+        "operationId": "retrieve_abandoned_checkout",
+        "description": "Retrieves details of a specific abandoned checkout.",
         "responses": {
           "200": {
             "description": "Success",
@@ -12840,9 +12352,9 @@
       "patch": {
         "summary": "Update",
         "tags": [
-          "Abandonded Checkouts"
+          "Abandoned Checkouts"
         ],
-        "operationId": "update_abandonded_checkout",
+        "operationId": "update_abandoned_checkout",
         "description": "Updates a specific abandoned checkout.",
         "parameters": [],
         "responses": {
@@ -14433,194 +13945,6 @@
                   "tax_identifier": null,
                   "selected_shipping_choice": null,
                   "upsell_funnel": null,
-                  "created_at": 1767268800,
-                  "updated_at": 1767268800
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/checkout_response"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/checkouts/{id}/offer_bump/{bump_id}": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "bump_id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        }
-      ],
-      "patch": {
-        "summary": "Offer Bump",
-        "tags": [
-          "Checkouts"
-        ],
-        "operationId": "offer_bump_checkout",
-        "description": "Records an offer for the specific bump – used for bump analytics.",
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      }
-    },
-    "/v1/checkouts/{id}/offer_upsell/{upsell_id}": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "upsell_id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        }
-      ],
-      "patch": {
-        "summary": "Offer Upsell",
-        "tags": [
-          "Checkouts"
-        ],
-        "operationId": "offer_upsell_checkout",
-        "description": "Records an offer for the specific upsell – used for upsell analytics.",
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      }
-    },
-    "/v1/checkouts/{id}/decline_upsell/{upsell_id}": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        },
-        {
-          "name": "upsell_id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        }
-      ],
-      "patch": {
-        "summary": "Decline Upsell",
-        "tags": [
-          "Checkouts"
-        ],
-        "operationId": "decline_upsell_checkout",
-        "description": "Records a decline for the specific upsell – used for upsell analytics and to traverse through an upsell funnel by refreshing the `current_upsell`.",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "id": "117e2524-0f72-495d-83cd-c7e0e0bf0587",
-                  "object": "checkout",
-                  "abandoned_checkout_enabled": true,
-                  "amount_due": 2900,
-                  "applied_balance_amount": 0,
-                  "available_countries": [],
-                  "billing_matches_shipping": true,
-                  "checkout_fees_amount": 0,
-                  "credited_balance_amount": 0,
-                  "currency": "usd",
-                  "discount_amount": 0,
-                  "email": "customer@example.com",
-                  "external_url": null,
-                  "first_name": null,
-                  "free_shipping_choice_shortage_amount": null,
-                  "full_amount": 2900,
-                  "group_key": null,
-                  "inherited_email": "customer@example.com",
-                  "inherited_name": null,
-                  "inherited_phone": null,
-                  "ip_address": null,
-                  "last_name": null,
-                  "live_mode": true,
-                  "manual_payment": true,
-                  "metadata": {},
-                  "name": null,
-                  "net_paid_amount": 2900,
-                  "paid_amount": 2900,
-                  "g_weight": 0.0,
-                  "latitude": null,
-                  "longitude": null,
-                  "paid_at": 1767268800,
-                  "payment_method_required": true,
-                  "phone_required": false,
-                  "portal_url": "http://app.example.com/portal_redirect/checkouts/117e2524-0f72-495d-83cd-c7e0e0bf0587",
-                  "phone": null,
-                  "proration_amount": 0,
-                  "refunded_amount": 0,
-                  "remaining_amount_due": 0,
-                  "reusable_payment_method_required": true,
-                  "selected_shipping_choice_required": false,
-                  "shipping_address_accuracy_requirement": "none",
-                  "shipping_amount": 0,
-                  "shipping_enabled": false,
-                  "shipping_fees_amount": 0,
-                  "shipping_tax_amount": 0,
-                  "shipping_tax_rate": 0.0,
-                  "status": "paid",
-                  "subtotal_amount": 2900,
-                  "tax_amount": 0,
-                  "tax_behavior": "exclusive",
-                  "tax_breakdown": [],
-                  "tax_enabled": false,
-                  "tax_status": "disabled",
-                  "total_amount": 2900,
-                  "total_savings_amount": 0,
-                  "trial_amount": 0,
-                  "upsells_expire_at": 1767270600,
-                  "billing_address": null,
-                  "current_payment_intent": null,
-                  "current_upsell": null,
-                  "invoice": null,
-                  "last_click": null,
-                  "customer": "5b1021c7-4bf8-4639-aec4-a763ae83a201",
-                  "discount": null,
-                  "geo_address": null,
-                  "ip_geo_address": null,
-                  "manual_payment_method": null,
-                  "order": "af7b0063-f7b8-4d52-b612-a46d6af41816",
-                  "payment_method": null,
-                  "inherited_billing_address": null,
-                  "inherited_shipping_address": null,
-                  "inherited_tax_identifier": null,
-                  "referral": null,
-                  "shipping_address": null,
-                  "tax_identifier": null,
-                  "selected_shipping_choice": null,
-                  "upsell_funnel": "b9761abe-d641-4454-802f-816e53904a5f",
                   "created_at": 1767268800,
                   "updated_at": 1767268800
                 },
@@ -16277,31 +15601,6 @@
         }
       }
     },
-    "/v1/line_items/{id}/offer_swap": {
-      "patch": {
-        "summary": "Offer Swap",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "tags": [
-          "Line Items"
-        ],
-        "operationId": "offer_swap_line_item",
-        "description": "Records an offer for the specific swap – used for swap analytics.",
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      }
-    },
     "/v1/manual_charges": {
       "get": {
         "summary": "List",
@@ -16828,6 +16127,297 @@
         }
       }
     },
+    "/v1/orders": {
+      "get": {
+        "summary": "List",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "list_order",
+        "description": "Returns a list of your orders.",
+        "parameters": [
+          {
+            "name": "checkout_ids[]",
+            "in": "query",
+            "description": "Only return objects that belong to the given checkouts.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "customer_ids[]",
+            "in": "query",
+            "description": "Only return objects that belong to the given customers.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "fulfillment_status[]",
+            "in": "query",
+            "description": "Only return objects with the given fulfillment status.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "ids[]",
+            "in": "query",
+            "description": "Only return objects with the given IDs.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "A limit on the number of items to be returned, between 1 and 100.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "live_mode",
+            "in": "query",
+            "description": "Only return objects that are live mode or test mode.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "order_type[]",
+            "in": "query",
+            "description": "Only return orders with the given type.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page of items you want returned.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "product_ids[]",
+            "in": "query",
+            "description": "Only return objects that belong to the given products.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "description": "The query to be used for full text search of this collection.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "return_status[]",
+            "in": "query",
+            "description": "Only return objects with the given return status.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "shipment_status[]",
+            "in": "query",
+            "description": "Only return objects with the given shipment status.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "status[]",
+            "in": "query",
+            "description": "Only return objects with the given status.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "object": "list",
+                  "pagination": {
+                    "count": 1,
+                    "limit": 20,
+                    "page": 1,
+                    "url": "/v1/orders"
+                  },
+                  "data": [
+                    {
+                      "id": "c6aae15f-87b5-41cf-8446-f9123c5cf0f5",
+                      "object": "order",
+                      "fulfillment_status": "unfulfilled",
+                      "live_mode": true,
+                      "number": "0000",
+                      "order_type": "checkout",
+                      "return_status": "not_returned",
+                      "shipment_status": "unshippable",
+                      "portal_url": "http://app.example.com/portal_redirect/orders/c6aae15f-87b5-41cf-8446-f9123c5cf0f5",
+                      "statement_url": "http://app.example.com/statements/orders/c6aae15f-87b5-41cf-8446-f9123c5cf0f5",
+                      "status": "paid",
+                      "checkout": "ba5771b4-5dd1-4ad1-a5f6-05833ce3c32b",
+                      "created_at": 1767268800,
+                      "updated_at": 1767268800
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/list_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orders/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Retrieve",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "retrieve_order",
+        "description": "Retrieves details of a specific order.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "15a3200c-704b-4047-abfd-6b7ade249fc5",
+                  "object": "order",
+                  "fulfillment_status": "unfulfilled",
+                  "live_mode": true,
+                  "number": "0000",
+                  "order_type": "checkout",
+                  "return_status": "not_returned",
+                  "shipment_status": "unshippable",
+                  "portal_url": "http://app.example.com/portal_redirect/orders/15a3200c-704b-4047-abfd-6b7ade249fc5",
+                  "statement_url": "http://app.example.com/statements/orders/15a3200c-704b-4047-abfd-6b7ade249fc5",
+                  "status": "paid",
+                  "checkout": "c59d1668-3741-4f8f-a2c7-e73e5509c7dc",
+                  "created_at": 1767268800,
+                  "updated_at": 1767268800
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/order_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orders/{id}/resend_notification": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Resend Notification",
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "resend_notification_order",
+        "description": "Resend order confirmation or subscription renewal email to the customer.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "11dffd70-a073-4222-b869-374781f4becb",
+                  "object": "order",
+                  "fulfillment_status": "unfulfilled",
+                  "live_mode": true,
+                  "number": "0000",
+                  "order_type": "checkout",
+                  "return_status": "not_returned",
+                  "shipment_status": "unshippable",
+                  "portal_url": "http://app.example.com/portal_redirect/orders/11dffd70-a073-4222-b869-374781f4becb",
+                  "statement_url": "http://app.example.com/statements/orders/11dffd70-a073-4222-b869-374781f4becb",
+                  "status": "paid",
+                  "checkout": "23981941-8caa-402d-855c-72f710448815",
+                  "created_at": 1767268800,
+                  "updated_at": 1767268800
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/order_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/orders/filter_schema": {
       "get": {
         "summary": "Filter Schema",
@@ -17310,297 +16900,6 @@
                     "operator_label": "is",
                     "comparison_value": "checkout"
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/orders": {
-      "get": {
-        "summary": "List",
-        "tags": [
-          "Orders"
-        ],
-        "operationId": "list_order",
-        "description": "Returns a list of your orders.",
-        "parameters": [
-          {
-            "name": "checkout_ids[]",
-            "in": "query",
-            "description": "Only return objects that belong to the given checkouts.",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "customer_ids[]",
-            "in": "query",
-            "description": "Only return objects that belong to the given customers.",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "fulfillment_status[]",
-            "in": "query",
-            "description": "Only return objects with the given fulfillment status.",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "ids[]",
-            "in": "query",
-            "description": "Only return objects with the given IDs.",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "description": "A limit on the number of items to be returned, between 1 and 100.",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "live_mode",
-            "in": "query",
-            "description": "Only return objects that are live mode or test mode.",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "order_type[]",
-            "in": "query",
-            "description": "Only return orders with the given type.",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "The page of items you want returned.",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "product_ids[]",
-            "in": "query",
-            "description": "Only return objects that belong to the given products.",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "query",
-            "in": "query",
-            "description": "The query to be used for full text search of this collection.",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "return_status[]",
-            "in": "query",
-            "description": "Only return objects with the given return status.",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "shipment_status[]",
-            "in": "query",
-            "description": "Only return objects with the given shipment status.",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "status[]",
-            "in": "query",
-            "description": "Only return objects with the given status.",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "object": "list",
-                  "pagination": {
-                    "count": 1,
-                    "limit": 20,
-                    "page": 1,
-                    "url": "/v1/orders"
-                  },
-                  "data": [
-                    {
-                      "id": "c6aae15f-87b5-41cf-8446-f9123c5cf0f5",
-                      "object": "order",
-                      "fulfillment_status": "unfulfilled",
-                      "live_mode": true,
-                      "number": "0000",
-                      "order_type": "checkout",
-                      "return_status": "not_returned",
-                      "shipment_status": "unshippable",
-                      "portal_url": "http://app.example.com/portal_redirect/orders/c6aae15f-87b5-41cf-8446-f9123c5cf0f5",
-                      "statement_url": "http://app.example.com/statements/orders/c6aae15f-87b5-41cf-8446-f9123c5cf0f5",
-                      "status": "paid",
-                      "checkout": "ba5771b4-5dd1-4ad1-a5f6-05833ce3c32b",
-                      "created_at": 1767268800,
-                      "updated_at": 1767268800
-                    }
-                  ]
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/list_response"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/orders/{id}": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        }
-      ],
-      "get": {
-        "summary": "Retrieve",
-        "tags": [
-          "Orders"
-        ],
-        "operationId": "retrieve_order",
-        "description": "Retrieves details of a specific order.",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "id": "15a3200c-704b-4047-abfd-6b7ade249fc5",
-                  "object": "order",
-                  "fulfillment_status": "unfulfilled",
-                  "live_mode": true,
-                  "number": "0000",
-                  "order_type": "checkout",
-                  "return_status": "not_returned",
-                  "shipment_status": "unshippable",
-                  "portal_url": "http://app.example.com/portal_redirect/orders/15a3200c-704b-4047-abfd-6b7ade249fc5",
-                  "statement_url": "http://app.example.com/statements/orders/15a3200c-704b-4047-abfd-6b7ade249fc5",
-                  "status": "paid",
-                  "checkout": "c59d1668-3741-4f8f-a2c7-e73e5509c7dc",
-                  "created_at": 1767268800,
-                  "updated_at": 1767268800
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/order_response"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/orders/{id}/resend_notification": {
-      "parameters": [
-        {
-          "name": "id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string"
-          }
-        }
-      ],
-      "post": {
-        "summary": "Resend Notification",
-        "tags": [
-          "Orders"
-        ],
-        "operationId": "resend_notification_order",
-        "description": "Resend order confirmation or subscription renewal email to the customer.",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "id": "11dffd70-a073-4222-b869-374781f4becb",
-                  "object": "order",
-                  "fulfillment_status": "unfulfilled",
-                  "live_mode": true,
-                  "number": "0000",
-                  "order_type": "checkout",
-                  "return_status": "not_returned",
-                  "shipment_status": "unshippable",
-                  "portal_url": "http://app.example.com/portal_redirect/orders/11dffd70-a073-4222-b869-374781f4becb",
-                  "statement_url": "http://app.example.com/statements/orders/11dffd70-a073-4222-b869-374781f4becb",
-                  "status": "paid",
-                  "checkout": "23981941-8caa-402d-855c-72f710448815",
-                  "created_at": 1767268800,
-                  "updated_at": 1767268800
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/order_response"
                 }
               }
             }

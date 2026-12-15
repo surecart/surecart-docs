@@ -43,7 +43,7 @@
             "properties": {
               "notification_status": {
                 "type": "string",
-                "description": "The current notification status for this abandonded checkout, which can be one of `not_scheduled`, `scheduled`, or `sent`."
+                "description": "The current notification status for this abandoned checkout, which can be one of `not_scheduled`, `scheduled`, or `sent`."
               },
               "portal_url": {
                 "type": "string",
@@ -116,7 +116,7 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "If set to `true` abandonded checkout reminder emails will be sent to customers."
+            "description": "If set to `true` abandoned checkout reminder emails will be sent to customers."
           },
           "first_promotion_notification": {
             "type": "integer",
@@ -403,33 +403,6 @@
             "$ref": "#/components/schemas/model_timestamps"
           }
         ]
-      },
-      "account_seed_body": {
-        "properties": {
-          "catalog": {
-            "type": "string",
-            "enum": [
-              "demo",
-              "mixed",
-              "digital",
-              "physical"
-            ],
-            "default": "demo",
-            "description": "The sample catalog to seed. `demo` is one product per feature, each named for the feature it shows. The others are each a store of one kind. `mixed` sells both physical and digital products, `digital` has nothing to ship (licensed software, courses, a membership, downloads), and `physical` ships everything (variants, stock, subscriptions)."
-          },
-          "seedables": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "products",
-                "bumps",
-                "orders"
-              ]
-            },
-            "description": "The resources to seed on the account. Defaults to all of them. Bumps and orders are seeded only together with products. Orders are three recent test orders bought from the seeded products. Products come with their collections, if the catalog has any."
-          }
-        }
       },
       "activation_base": {
         "properties": {
@@ -1643,47 +1616,6 @@
           }
         ]
       },
-      "bulk_action_body": {
-        "allOf": [
-          {
-            "properties": {
-              "action_type": {
-                "type": "string",
-                "description": "The type of action to be performed. Possible values include:\n- `archive_bumps`\n- `archive_coupons`\n- `archive_upsell_funnels`\n- `delete_auto_fees`\n- `delete_bumps`\n- `delete_coupons`\n- `delete_customers`\n- `delete_products`\n- `delete_upsell_funnels`\n- `disable_auto_fees`\n- `enable_auto_fees`\n- `unarchive_bumps`\n- `unarchive_coupons`\n- `unarchive_upsell_funnels`\n"
-              },
-              "record_ids": {
-                "type": "array",
-                "description": "The id of records to perform the bulk action on."
-              }
-            }
-          }
-        ]
-      },
-      "bulk_action_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "$ref": "#/components/schemas/bulk_action_body"
-          },
-          {
-            "properties": {
-              "skipped_record_ids": {
-                "type": "array",
-                "description": "The array of ids that are skipped due to the action not being applicable to them."
-              },
-              "status": {
-                "type": "string",
-                "description": "The status of the bulk action. Possible values include:\n- `completed`: The bulk action has been executed, possibly with some errors.\n- `invalid`: The bulk action contains no record_ids that support the given action.\n- `pending`: The bulk action is pending and not yet processed.\n- `processing`: The bulk action is currently being processed.\n- `succeeded`: The bulk action has succeeded with no errors for all the supporting record_ids.\n"
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
       "bump_base": {
         "allOf": [
           {
@@ -2185,7 +2117,7 @@
               "abandoned_checkout_enabled": {
                 "type": "boolean",
                 "nullable": true,
-                "description": "If set to `true` abandonded checkout reminder emails will be sent to the customer."
+                "description": "If set to `true` abandoned checkout reminder emails will be sent to the customer."
               },
               "billing_matches_shipping": {
                 "type": "boolean",
@@ -3626,49 +3558,6 @@
           }
         ]
       },
-      "customer_link_body": {
-        "properties": {
-          "customer": {
-            "type": "string",
-            "description": "The UUID of the customer."
-          }
-        }
-      },
-      "customer_link_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "properties": {
-              "customer": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "description": "[Expandable](/api-reference/expanding-responses) – The associated customer ID."
-                  },
-                  {
-                    "$ref": "#/components/schemas/customer_response",
-                    "description": "[Expanded](/api-reference/expanding-responses) – The associated customer object."
-                  }
-                ]
-              },
-              "expired": {
-                "type": "boolean",
-                "description": "Whether or not this customer link is valid."
-              },
-              "first_used_at": {
-                "type": "integer",
-                "nullable": true,
-                "description": "Date when the customer link was first used."
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
       "customer_notification_protocol_body": {
         "properties": {
           "free_order_enabled": {
@@ -4473,142 +4362,6 @@
                     "description": "[Expanded](/api-reference/expanding-responses) – The associated line item object."
                   }
                 ]
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
-      "product_import_body": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/product_body"
-          },
-          {
-            "properties": {
-              "prices": {
-                "type": "array",
-                "description": "Array of prices to create for this product.",
-                "items": {
-                  "$ref": "#/components/schemas/price_base"
-                }
-              },
-              "product_medias": {
-                "type": "array",
-                "description": "Array of product media to attach to this product.",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "url": {
-                      "type": "string",
-                      "description": "The URL of the media to attach."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      "import_products_body": {
-        "properties": {
-          "data": {
-            "type": "array",
-            "description": "Array of products to import.",
-            "items": {
-              "$ref": "#/components/schemas/product_import_body"
-            }
-          }
-        }
-      },
-      "import_coupons_body": {
-        "properties": {
-          "data": {
-            "type": "array",
-            "description": "Array of coupons to import.",
-            "items": {
-              "$ref": "#/components/schemas/coupon_body"
-            }
-          }
-        }
-      },
-      "import_product_collections_body": {
-        "properties": {
-          "data": {
-            "type": "array",
-            "description": "Array of product collections to import.",
-            "items": {
-              "$ref": "#/components/schemas/product_collection_body"
-            }
-          }
-        }
-      },
-      "import_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "properties": {
-              "import_type": {
-                "type": "string",
-                "description": "The type of record imported – one of `customer`, `product`, `coupon`, `purchase`, or `subscription`."
-              },
-              "import_rows": {
-                "type": "array",
-                "description": "A list of associated import rows."
-              },
-              "rows_imported": {
-                "type": "integer",
-                "description": "The number of rows successfully imported."
-              },
-              "status": {
-                "type": "string",
-                "description": "The status of the import – one of `completed`, `invalid`, `pending`, or `processing`."
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
-      "import_row_base": {
-        "properties": {
-          "failure_reason": {
-            "type": "string",
-            "nullable": true,
-            "description": "The reason for the import failure, if applicable."
-          },
-          "import_data": {
-            "type": "object",
-            "description": "The data to be imported."
-          },
-          "import_row_type": {
-            "type": "string",
-            "description": "The type of record to import – one of `coupon` or `product`"
-          },
-          "status": {
-            "type": "string",
-            "description": "The status of the import row – one of `pending`, `succeeded`, or `failed`."
-          }
-        }
-      },
-      "import_row_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "$ref": "#/components/schemas/import_row_base"
-          },
-          {
-            "properties": {
-              "import": {
-                "type": "string",
-                "description": "The UUID of associated import."
               }
             }
           },
@@ -5688,21 +5441,6 @@
         "allOf": [
           {
             "$ref": "#/components/schemas/payment_intent_full_base"
-          },
-          {
-            "properties": {
-              "customer": {
-                "type": "string",
-                "description": "The UUID of the customer."
-              }
-            }
-          }
-        ]
-      },
-      "payment_intent_update_body": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/payment_intent_base"
           },
           {
             "properties": {
@@ -7534,41 +7272,6 @@
         ]
       },
       "public": {
-        "account_response": {
-          "allOf": [
-            {
-              "$ref": "#/components/schemas/model_identifiers"
-            },
-            {
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "description": "The account name."
-                },
-                "slug": {
-                  "type": "string",
-                  "description": "The account slug."
-                }
-              }
-            },
-            {
-              "$ref": "#/components/schemas/model_timestamps"
-            }
-          ]
-        },
-        "checkout_response": {
-          "allOf": [
-            {
-              "$ref": "#/components/schemas/model_identifiers"
-            },
-            {
-              "$ref": "#/components/schemas/checkout_base"
-            },
-            {
-              "$ref": "#/components/schemas/model_timestamps"
-            }
-          ]
-        },
         "click_base": {
           "properties": {
             "referrer": {
@@ -9236,19 +8939,6 @@
           }
         }
       },
-      "static_list_response": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "description": "A string describing the object type returned."
-          },
-          "data": {
-            "type": "array",
-            "description": "An array of objects."
-          }
-        }
-      },
       "shipment_base": {
         "properties": {
           "label_file_type": {
@@ -10061,91 +9751,6 @@
             "$ref": "#/components/schemas/model_timestamps"
           }
         ]
-      },
-      "carrier_account_response": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "example": "carrier_account"
-          },
-          "carrier": {
-            "type": "string",
-            "description": "The carrier token for this account (e.g. `usps`, `fedex`)."
-          },
-          "carrier_name": {
-            "type": "string",
-            "description": "A human-readable name for the carrier (e.g. `USPS`, `FedEx`)."
-          },
-          "service_levels": {
-            "type": "array",
-            "description": "The service levels offered by this carrier account.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "token": {
-                  "type": "string",
-                  "description": "The service level token (e.g. `usps_priority`). Use this to select a service level."
-                },
-                "name": {
-                  "type": "string",
-                  "description": "A human-readable name for the service level (e.g. `Priority Mail`)."
-                }
-              }
-            }
-          }
-        }
-      },
-      "carrier_parcel_template_response": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "example": "carrier_parcel_template"
-          },
-          "carrier_token": {
-            "type": "string",
-            "nullable": true,
-            "description": "The token of the carrier that provides this parcel template (e.g. `usps`, `fedex`), matching the carrier account's `carrier`. Null when the carrier is not connected to this shipping provider."
-          },
-          "carrier_name": {
-            "type": "string",
-            "description": "The display name of the carrier that provides this parcel template (e.g. `USPS`, `FedEx`)."
-          },
-          "carrier_logo_url": {
-            "type": "string",
-            "nullable": true,
-            "description": "URL of the carrier's logo. Null if no logo is available for this carrier."
-          },
-          "name": {
-            "type": "string",
-            "description": "The name of the carrier parcel template (e.g. `FedEx® Small Box (S1)`)."
-          },
-          "token": {
-            "type": "string",
-            "description": "The unique string representation of the carrier parcel template. Use this to select it."
-          },
-          "length": {
-            "type": "string",
-            "description": "The length of the package, in units specified by `distance_unit`."
-          },
-          "width": {
-            "type": "string",
-            "description": "The width of the package, in units specified by `distance_unit`."
-          },
-          "height": {
-            "type": "string",
-            "description": "The height of the package, in units specified by `distance_unit`."
-          },
-          "distance_unit": {
-            "type": "string",
-            "description": "The measure unit used for length, width, and height – one of `cm`, `in`, `ft`, `m`, `mm`, `yd`."
-          },
-          "is_variable_dimensions": {
-            "type": "boolean",
-            "description": "True if the carrier parcel template allows custom dimensions, such as USPS Softpack."
-          }
-        }
       },
       "shipping_rate_amount_calculatable": {
         "type": "object",
@@ -11611,32 +11216,6 @@
           }
         ]
       },
-      "user_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "properties": {
-              "email": {
-                "type": "string",
-                "description": "The email address of the user."
-              },
-              "first_name": {
-                "type": "string",
-                "description": "The first name of the user."
-              },
-              "last_name": {
-                "type": "string",
-                "description": "The last name of the user."
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
       "variant_base": {
         "allOf": [
           {
@@ -12042,53 +11621,6 @@
           }
         ]
       },
-      "verification_code_body": {
-        "properties": {
-          "email": {
-            "type": "string",
-            "description": "The email to send the verification code to."
-          }
-        }
-      },
-      "verification_code_verify_body": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "description": "The code that was sent to the email."
-          },
-          "email": {
-            "type": "string",
-            "description": "The email the verification code was sent to."
-          }
-        }
-      },
-      "verification_code_response": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/model_identifiers"
-          },
-          {
-            "properties": {
-              "email": {
-                "type": "string",
-                "description": "The email the verification code was sent to."
-              },
-              "verified": {
-                "type": "boolean",
-                "description": "Whether or not this verification code has been verified."
-              },
-              "verified_at": {
-                "type": "integer",
-                "nullable": true,
-                "description": "Date when the verification code was verified."
-              }
-            }
-          },
-          {
-            "$ref": "#/components/schemas/model_timestamps"
-          }
-        ]
-      },
       "warehouse_base": {
         "properties": {
           "label": {
@@ -12213,8 +11745,8 @@
   },
   "tags": [
     {
-      "name": "Abandonded Checkouts",
-      "description": "An abandonded checkout represents a customer's most recent incomplete checkout.\nWhen a checkout is associated with a customer and is left unpaid for 30 minutes a corresponding abandoned checkout is created. Only one abandoned checkout will be created per customer every 10 days."
+      "name": "Abandoned Checkouts",
+      "description": "An abandoned checkout represents a customer's most recent incomplete checkout.\nWhen a checkout is associated with a customer and is left unpaid for 30 minutes a corresponding abandoned checkout is created. Only one abandoned checkout will be created per customer every 10 days."
     },
     {
       "name": "Abandoned Checkout Protocols",
@@ -12257,10 +11789,6 @@
       "description": "A brand represents the design and branding settings for an account."
     },
     {
-      "name": "Bulk Actions",
-      "description": "A bulk action is a way to perform a single action on multiple resources at once."
-    },
-    {
       "name": "Bumps",
       "description": "A bump represents a price that will be conditionally recommended to customers during checkout. Bumps are displayed below the checkout summary and offer an easy way to add additional products to the checkout. They are a more powerful alternative to swaps, but they are more intrusive to the checkout experience."
     },
@@ -12291,10 +11819,6 @@
     {
       "name": "Coupons",
       "description": "A coupon contains information about a percent-off or amount-off discount.\nThe coupon object can be used to discount either one-time payments or subscriptions. There are some additional parameters that apply to subscriptions, but are not applicable to one-time payments, such as duration. Regardless of what duration is set to, it only applies once for one-time payments."
-    },
-    {
-      "name": "Customer Links",
-      "description": "Customer links are temporary objects that allow access to customers through email lookup.\nEach customer link is valid for the greater of 1 hour after it's `created_at` time or 1 hour after it's `first_used_at` time. This means that if a customer link is not used within the first hour it expires. If a customer link is used within the first hour then it is valid for another hour starting from the time it was first used. So, a customer link that is used 30min after it's created will be valid for a total of 1hr 30min."
     },
     {
       "name": "Customer Notification Protocols",
@@ -12335,10 +11859,6 @@
     {
       "name": "Fulfillments",
       "description": "A fulfillment represents a shipment of products within an order to a customer."
-    },
-    {
-      "name": "Imports",
-      "description": "Imports allow you to upload raw data into your SureCart account to batch create customers, products, subscriptions, etc."
     },
     {
       "name": "Invoices",
@@ -12553,20 +12073,12 @@
       "description": "Variant options represent the custom properties of a product – i.e. `Size`, `Color`, etc."
     },
     {
-      "name": "Variant Values",
-      "description": "Variant values represent the custom values of a specific variant option. For example, a variant option named `Color` could have variant values of `Red` and `Blue`."
-    },
-    {
       "name": "Variants",
       "description": "A variant represents one version of a product with several options. Each product can have a maximum of three variant options and a maximum of 100 variants."
     },
     {
       "name": "Warehouses",
       "description": "A warehouse represents a \"ship from\" address that can be set as the account default for outbound shipments."
-    },
-    {
-      "name": "Verification Codes",
-      "description": "Verification codes are short-lived authentication codes that can be used to verify access to an email address. They provide a secure way of granting access to the customer portal without requiring the customer to have a password.\nEach verification code is valid for 10 minutes, and you are limited to creating 1 every minute per email address."
     },
     {
       "name": "Webhook Endpoints",
@@ -13079,258 +12591,6 @@
         }
       }
     },
-    "/v1/customers/filter_schema": {
-      "get": {
-        "summary": "Filter Schema",
-        "tags": [
-          "Customers"
-        ],
-        "operationId": "filterSchemaCustomer",
-        "description": "Retrieves the filter schema for customers.",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "object": "rule_schema",
-                  "schema_id": "customer",
-                  "attributes": [
-                    {
-                      "key": "live_mode",
-                      "metadata": false,
-                      "supported_values": [],
-                      "type": "boolean",
-                      "operators": [
-                        "is",
-                        "is_not"
-                      ]
-                    },
-                    {
-                      "key": "email",
-                      "metadata": false,
-                      "supported_values": [],
-                      "type": "string",
-                      "operators": [
-                        "is",
-                        "is_not",
-                        "contains",
-                        "not_contains",
-                        "start_with",
-                        "end_with"
-                      ]
-                    },
-                    {
-                      "key": "first_name",
-                      "metadata": false,
-                      "supported_values": [],
-                      "type": "string",
-                      "operators": [
-                        "is",
-                        "is_not",
-                        "contains",
-                        "not_contains",
-                        "start_with",
-                        "end_with"
-                      ]
-                    },
-                    {
-                      "key": "last_name",
-                      "metadata": false,
-                      "supported_values": [],
-                      "type": "string",
-                      "operators": [
-                        "is",
-                        "is_not",
-                        "contains",
-                        "not_contains",
-                        "start_with",
-                        "end_with"
-                      ]
-                    },
-                    {
-                      "key": "phone",
-                      "metadata": false,
-                      "supported_values": [],
-                      "type": "string",
-                      "operators": [
-                        "is",
-                        "is_not",
-                        "contains",
-                        "not_contains",
-                        "start_with",
-                        "end_with"
-                      ]
-                    },
-                    {
-                      "key": "purchases.created_at",
-                      "metadata": false,
-                      "supported_values": [],
-                      "type": "date",
-                      "operators": [
-                        "is",
-                        "is_not",
-                        "is_after",
-                        "is_before",
-                        "is_on_or_after",
-                        "is_on_or_before"
-                      ]
-                    },
-                    {
-                      "key": "purchases.product.id",
-                      "metadata": false,
-                      "supported_values": [],
-                      "type": "uuid",
-                      "operators": [
-                        "is",
-                        "is_not"
-                      ]
-                    },
-                    {
-                      "key": "purchases.product.name",
-                      "metadata": false,
-                      "supported_values": [],
-                      "type": "string",
-                      "operators": [
-                        "is",
-                        "is_not",
-                        "contains",
-                        "not_contains",
-                        "start_with",
-                        "end_with"
-                      ]
-                    },
-                    {
-                      "key": "purchases.price.id",
-                      "metadata": false,
-                      "supported_values": [],
-                      "type": "uuid",
-                      "operators": [
-                        "is",
-                        "is_not"
-                      ]
-                    },
-                    {
-                      "key": "purchases.price.name",
-                      "metadata": false,
-                      "supported_values": [],
-                      "type": "string",
-                      "operators": [
-                        "is",
-                        "is_not",
-                        "contains",
-                        "not_contains",
-                        "start_with",
-                        "end_with"
-                      ]
-                    }
-                  ]
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/rule_schema_response"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/customers/filter": {
-      "post": {
-        "summary": "Filter",
-        "tags": [
-          "Customers"
-        ],
-        "operationId": "filterCustomer",
-        "description": "Returns a list of customers matching the supplied rule tree.",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "description": "A limit on the number of items to be returned, between 1 and 100.",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "The page of items you want returned.",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "query",
-            "in": "query",
-            "description": "The query to be used for full text search of this collection.",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "description": "The sorting column and order to be used for this collection. Available sorting columns for this endpoint are `created_at`, `email`, `name`, and `updated_at`.",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "object": "list",
-                  "pagination": {
-                    "count": 0,
-                    "limit": 20,
-                    "page": 1,
-                    "url": "/v1/customers/filter"
-                  },
-                  "data": []
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/list_response"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "filter": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/filter_body"
-                      }
-                    ]
-                  }
-                },
-                "example": {
-                  "filter": {
-                    "type": "condition",
-                    "attribute_name": "email",
-                    "operator_label": "is",
-                    "comparison_value": "anyone@example.com"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/customers": {
       "get": {
         "summary": "List",
@@ -13780,6 +13040,258 @@
                 },
                 "schema": {
                   "$ref": "#/components/schemas/media_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customers/filter_schema": {
+      "get": {
+        "summary": "Filter Schema",
+        "tags": [
+          "Customers"
+        ],
+        "operationId": "filterSchemaCustomer",
+        "description": "Retrieves the filter schema for customers.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "object": "rule_schema",
+                  "schema_id": "customer",
+                  "attributes": [
+                    {
+                      "key": "live_mode",
+                      "metadata": false,
+                      "supported_values": [],
+                      "type": "boolean",
+                      "operators": [
+                        "is",
+                        "is_not"
+                      ]
+                    },
+                    {
+                      "key": "email",
+                      "metadata": false,
+                      "supported_values": [],
+                      "type": "string",
+                      "operators": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "start_with",
+                        "end_with"
+                      ]
+                    },
+                    {
+                      "key": "first_name",
+                      "metadata": false,
+                      "supported_values": [],
+                      "type": "string",
+                      "operators": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "start_with",
+                        "end_with"
+                      ]
+                    },
+                    {
+                      "key": "last_name",
+                      "metadata": false,
+                      "supported_values": [],
+                      "type": "string",
+                      "operators": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "start_with",
+                        "end_with"
+                      ]
+                    },
+                    {
+                      "key": "phone",
+                      "metadata": false,
+                      "supported_values": [],
+                      "type": "string",
+                      "operators": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "start_with",
+                        "end_with"
+                      ]
+                    },
+                    {
+                      "key": "purchases.created_at",
+                      "metadata": false,
+                      "supported_values": [],
+                      "type": "date",
+                      "operators": [
+                        "is",
+                        "is_not",
+                        "is_after",
+                        "is_before",
+                        "is_on_or_after",
+                        "is_on_or_before"
+                      ]
+                    },
+                    {
+                      "key": "purchases.product.id",
+                      "metadata": false,
+                      "supported_values": [],
+                      "type": "uuid",
+                      "operators": [
+                        "is",
+                        "is_not"
+                      ]
+                    },
+                    {
+                      "key": "purchases.product.name",
+                      "metadata": false,
+                      "supported_values": [],
+                      "type": "string",
+                      "operators": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "start_with",
+                        "end_with"
+                      ]
+                    },
+                    {
+                      "key": "purchases.price.id",
+                      "metadata": false,
+                      "supported_values": [],
+                      "type": "uuid",
+                      "operators": [
+                        "is",
+                        "is_not"
+                      ]
+                    },
+                    {
+                      "key": "purchases.price.name",
+                      "metadata": false,
+                      "supported_values": [],
+                      "type": "string",
+                      "operators": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "start_with",
+                        "end_with"
+                      ]
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/rule_schema_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/customers/filter": {
+      "post": {
+        "summary": "Filter",
+        "tags": [
+          "Customers"
+        ],
+        "operationId": "filterCustomer",
+        "description": "Returns a list of customers matching the supplied rule tree.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "A limit on the number of items to be returned, between 1 and 100.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page of items you want returned.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "description": "The query to be used for full text search of this collection.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "The sorting column and order to be used for this collection. Available sorting columns for this endpoint are `created_at`, `email`, `name`, and `updated_at`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "object": "list",
+                  "pagination": {
+                    "count": 0,
+                    "limit": 20,
+                    "page": 1,
+                    "url": "/v1/customers/filter"
+                  },
+                  "data": []
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/list_response"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "filter": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/filter_body"
+                      }
+                    ]
+                  }
+                },
+                "example": {
+                  "filter": {
+                    "type": "condition",
+                    "attribute_name": "email",
+                    "operator_label": "is",
+                    "comparison_value": "anyone@example.com"
+                  }
                 }
               }
             }
@@ -14531,119 +14043,6 @@
                         "$ref": "#/components/schemas/saved_list_to_line_items_body"
                       }
                     ]
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/verification_codes": {
-      "post": {
-        "summary": "Create",
-        "tags": [
-          "Verification Codes"
-        ],
-        "operationId": "create_verification_code",
-        "description": "Creates a new verification code.",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "id": "d6f29f45-c185-435f-a83a-8e624cf7c8ed",
-                  "object": "verification_code",
-                  "email": "test@example.com",
-                  "verified": false,
-                  "verified_at": null,
-                  "resend_available_at": 1767268860,
-                  "created_at": 1767268800,
-                  "updated_at": 1767268800
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/verification_code_response"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "verification_code": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/verification_code_body"
-                      }
-                    ]
-                  }
-                },
-                "example": {
-                  "verification_code": {
-                    "email": "test@example.com"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/verification_codes/verify": {
-      "post": {
-        "summary": "Verify",
-        "tags": [
-          "Verification Codes"
-        ],
-        "operationId": "verify_verification_code",
-        "description": "Verifies a verification code.",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "example": {
-                  "id": "8dd972a3-efe5-444a-809b-fc232f1ce790",
-                  "object": "verification_code",
-                  "email": "test-1@example.com",
-                  "verified": true,
-                  "verified_at": 1767268800,
-                  "resend_available_at": 1767268800,
-                  "created_at": 1767268800,
-                  "updated_at": 1767268800
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/verification_code_response"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "verification_code": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/verification_code_verify_body"
-                      }
-                    ]
-                  }
-                },
-                "example": {
-                  "verification_code": {
-                    "code": 102365,
-                    "email": "test-1@example.com"
                   }
                 }
               }
