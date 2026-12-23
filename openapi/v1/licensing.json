@@ -187,7 +187,7 @@
           },
           "locale": {
             "type": "string",
-            "description": "The language that will be used for all customer notifications, invoices, etc. Current available locales are `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`."
+            "description": "The language that will be used for all customer notifications, invoices, etc. Current available locales are `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`. When it changes to a language listed in `translated_locales`, the language it leaves takes that one's place there, so the account goes on selling in it. When it changes, the account's own wording of its translated content is relabelled to the new language in the background."
           },
           "translated_locales": {
             "type": "array",
@@ -542,7 +542,7 @@
               "locale": {
                 "type": "string",
                 "nullable": true,
-                "description": "The language this affiliate is written to in – emails and the affiliate portal – when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. A tag that names no language SureCart writes in is ignored."
+                "description": "The language this affiliate's emails are written in, when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. One of `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`; a language tag such as `fr-FR`, `fr_CA` or `pt-BR` is accepted and stored as the language it names. Any other tag is ignored."
               },
               "commission_structure": {
                 "description": "The commission structure to use when calculating referral commissions for this specific affiliation.",
@@ -2138,7 +2138,7 @@
               "locale": {
                 "type": "string",
                 "nullable": true,
-                "description": "The language the customer is checking out in, as any tag (`fr`, `fr-FR`, `pt_BR`). A new customer made from this checkout is written to in it. A tag that names no language SureCart writes in is ignored."
+                "description": "The language the customer is checking out in. A new customer made from this checkout is written to in it. One of `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`; a language tag such as `fr-FR`, `fr_CA` or `pt-BR` is accepted and stored as the language it names. Any other tag is ignored."
               },
               "currency": {
                 "type": "string",
@@ -3335,7 +3335,7 @@
           "locale": {
             "type": "string",
             "nullable": true,
-            "description": "The language this customer is written to in – emails, invoices and the customer portal – when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. A tag that names no language SureCart writes in is ignored."
+            "description": "The language this customer is written to in – emails, invoices and the customer portal – when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. One of `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`; a language tag such as `fr-FR`, `fr_CA` or `pt-BR` is accepted and stored as the language it names. Any other tag, or a language the account does not sell in, is ignored."
           },
           "last_name": {
             "type": "string",
@@ -11108,6 +11108,11 @@
                 "type": "boolean",
                 "description": "Whether the store's own wording has changed since this translation was last written."
               },
+              "synced_content": {
+                "type": "object",
+                "nullable": true,
+                "description": "The store's own wording as it was when this translation was last written, keyed by field name. Compare it with the source's `content` to see what has changed in the original of an outdated translation. Null for the source, and for a translation written before this was kept."
+              },
               "published_at": {
                 "type": "integer",
                 "nullable": true,
@@ -11129,6 +11134,22 @@
           "locale": {
             "type": "string",
             "description": "The language this progress is for."
+          },
+          "drafting": {
+            "type": "boolean",
+            "description": "Whether a machine drafting run is underway for the store. Only one runs at a time, in any language."
+          },
+          "publishing": {
+            "type": "boolean",
+            "description": "Whether the store's drafts are being published in the background. Only one such run publishes at a time, in any language."
+          },
+          "drafts_limit": {
+            "type": "integer",
+            "description": "How many translations the store may have drafted by machine in a day (UTC)."
+          },
+          "drafts_left": {
+            "type": "integer",
+            "description": "How many of them are left today. At zero, the draft endpoints answer 429 until tomorrow."
           },
           "record_types": {
             "type": "array",
@@ -11206,9 +11227,10 @@
                   "type": "string",
                   "enum": [
                     "plain",
+                    "html",
                     "liquid"
                   ],
-                  "description": "Whether the text is a Liquid template. The Liquid tags of a template must be kept as they are in a translation."
+                  "description": "How the text is written. `html` is marked-up text, as a rich text editor writes it. `liquid` is a Liquid template, whose tags must be kept as they are in a translation."
                 },
                 "max_length": {
                   "type": "integer",
@@ -11221,6 +11243,23 @@
                     "type": "string"
                   },
                   "description": "The keys of a `map` field. Empty for any other field."
+                },
+                "key_labels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "One of the field's `keys`."
+                      },
+                      "label": {
+                        "type": "string",
+                        "description": "A name for the text under this key."
+                      }
+                    }
+                  },
+                  "description": "A name for each key of a `map` field, in the order of `keys`. Empty for any other field."
                 }
               }
             }

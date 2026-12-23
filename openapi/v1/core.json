@@ -187,7 +187,7 @@
           },
           "locale": {
             "type": "string",
-            "description": "The language that will be used for all customer notifications, invoices, etc. Current available locales are `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`."
+            "description": "The language that will be used for all customer notifications, invoices, etc. Current available locales are `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`. When it changes to a language listed in `translated_locales`, the language it leaves takes that one's place there, so the account goes on selling in it. When it changes, the account's own wording of its translated content is relabelled to the new language in the background."
           },
           "translated_locales": {
             "type": "array",
@@ -542,7 +542,7 @@
               "locale": {
                 "type": "string",
                 "nullable": true,
-                "description": "The language this affiliate is written to in – emails and the affiliate portal – when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. A tag that names no language SureCart writes in is ignored."
+                "description": "The language this affiliate's emails are written in, when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. One of `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`; a language tag such as `fr-FR`, `fr_CA` or `pt-BR` is accepted and stored as the language it names. Any other tag is ignored."
               },
               "commission_structure": {
                 "description": "The commission structure to use when calculating referral commissions for this specific affiliation.",
@@ -2138,7 +2138,7 @@
               "locale": {
                 "type": "string",
                 "nullable": true,
-                "description": "The language the customer is checking out in, as any tag (`fr`, `fr-FR`, `pt_BR`). A new customer made from this checkout is written to in it. A tag that names no language SureCart writes in is ignored."
+                "description": "The language the customer is checking out in. A new customer made from this checkout is written to in it. One of `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`; a language tag such as `fr-FR`, `fr_CA` or `pt-BR` is accepted and stored as the language it names. Any other tag is ignored."
               },
               "currency": {
                 "type": "string",
@@ -3335,7 +3335,7 @@
           "locale": {
             "type": "string",
             "nullable": true,
-            "description": "The language this customer is written to in – emails, invoices and the customer portal – when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. A tag that names no language SureCart writes in is ignored."
+            "description": "The language this customer is written to in – emails, invoices and the customer portal – when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. One of `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`; a language tag such as `fr-FR`, `fr_CA` or `pt-BR` is accepted and stored as the language it names. Any other tag, or a language the account does not sell in, is ignored."
           },
           "last_name": {
             "type": "string",
@@ -11108,6 +11108,11 @@
                 "type": "boolean",
                 "description": "Whether the store's own wording has changed since this translation was last written."
               },
+              "synced_content": {
+                "type": "object",
+                "nullable": true,
+                "description": "The store's own wording as it was when this translation was last written, keyed by field name. Compare it with the source's `content` to see what has changed in the original of an outdated translation. Null for the source, and for a translation written before this was kept."
+              },
               "published_at": {
                 "type": "integer",
                 "nullable": true,
@@ -11129,6 +11134,22 @@
           "locale": {
             "type": "string",
             "description": "The language this progress is for."
+          },
+          "drafting": {
+            "type": "boolean",
+            "description": "Whether a machine drafting run is underway for the store. Only one runs at a time, in any language."
+          },
+          "publishing": {
+            "type": "boolean",
+            "description": "Whether the store's drafts are being published in the background. Only one such run publishes at a time, in any language."
+          },
+          "drafts_limit": {
+            "type": "integer",
+            "description": "How many translations the store may have drafted by machine in a day (UTC)."
+          },
+          "drafts_left": {
+            "type": "integer",
+            "description": "How many of them are left today. At zero, the draft endpoints answer 429 until tomorrow."
           },
           "record_types": {
             "type": "array",
@@ -11206,9 +11227,10 @@
                   "type": "string",
                   "enum": [
                     "plain",
+                    "html",
                     "liquid"
                   ],
-                  "description": "Whether the text is a Liquid template. The Liquid tags of a template must be kept as they are in a translation."
+                  "description": "How the text is written. `html` is marked-up text, as a rich text editor writes it. `liquid` is a Liquid template, whose tags must be kept as they are in a translation."
                 },
                 "max_length": {
                   "type": "integer",
@@ -11221,6 +11243,23 @@
                     "type": "string"
                   },
                   "description": "The keys of a `map` field. Empty for any other field."
+                },
+                "key_labels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "One of the field's `keys`."
+                      },
+                      "label": {
+                        "type": "string",
+                        "description": "A name for the text under this key."
+                      }
+                    }
+                  },
+                  "description": "A name for each key of a `map` field, in the order of `keys`. Empty for any other field."
                 }
               }
             }
@@ -14580,7 +14619,7 @@
           {
             "name": "locale",
             "in": "path",
-            "description": "The language of the translation, for example `fr`.",
+            "description": "The language of the translation, for example `fr`. Any tag naming it will do (`fr-FR`, `pt_BR`).",
             "required": true,
             "schema": {
               "type": "string"
@@ -14595,11 +14634,15 @@
                 "example": {
                   "object": "translation_progress",
                   "locale": "fr",
+                  "drafting": false,
+                  "publishing": false,
+                  "drafts_limit": 1000,
+                  "drafts_left": 1000,
                   "record_types": [
                     {
                       "record_type": "affiliation_protocol",
-                      "total": 0,
-                      "missing": 0,
+                      "total": 1,
+                      "missing": 1,
                       "outdated": 0,
                       "draft": 0,
                       "published": 0
@@ -14630,8 +14673,8 @@
                     },
                     {
                       "record_type": "checkout_portal_protocol",
-                      "total": 0,
-                      "missing": 0,
+                      "total": 1,
+                      "missing": 1,
                       "outdated": 0,
                       "draft": 0,
                       "published": 0
@@ -14654,8 +14697,8 @@
                     },
                     {
                       "record_type": "customer_portal_protocol",
-                      "total": 0,
-                      "missing": 0,
+                      "total": 1,
+                      "missing": 1,
                       "outdated": 0,
                       "draft": 0,
                       "published": 0
@@ -14854,7 +14897,7 @@
           {
             "name": "locale",
             "in": "path",
-            "description": "The language of the translation, for example `fr`.",
+            "description": "The language of the translation, for example `fr`. Any tag naming it will do (`fr-FR`, `pt_BR`).",
             "required": true,
             "schema": {
               "type": "string"
@@ -14909,12 +14952,62 @@
           "Translation Progress"
         ],
         "operationId": "draft_translation_progress",
-        "description": "Has every record with no translation in the language drafted by machine, in the background. Send `record_types` to keep it to some kinds of record.",
+        "description": "Has every record with no translation in the language drafted by machine, in the background. Send `record_types` to keep it to some kinds of record. A store has one run, or one record's draft, at a time, in any language: while `drafting` is true on the progress, this answers 409. A store has a limit of machine drafts a day (`drafts_limit`): once `drafts_left` is zero, this answers 429.",
         "parameters": [
           {
             "name": "locale",
             "in": "path",
-            "description": "The language of the translation, for example `fr`.",
+            "description": "The language of the translation, for example `fr`. Any tag naming it will do (`fr-FR`, `pt_BR`).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Stop drafting",
+        "tags": [
+          "Translation Progress"
+        ],
+        "operationId": "stopdrafting_translation_progress",
+        "description": "Stops the store's machine drafting run, in whatever language: every draft it has not started on is taken out of the queue. A draft already being written still arrives.",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "path",
+            "description": "The language of the translation, for example `fr`. Any tag naming it will do (`fr-FR`, `pt_BR`).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/v1/translation_progress/{locale}/publish": {
+      "post": {
+        "summary": "Publish drafts",
+        "tags": [
+          "Translation Progress"
+        ],
+        "operationId": "publishdrafts_translation_progress",
+        "description": "Publishes every draft in the language, in the background. Send `record_types` to keep it to some kinds of record. A draft whose original has changed since it was written is left. A store has one such run at a time: while `publishing` is true on the progress, this answers 409.",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "path",
+            "description": "The language of the translation, for example `fr`. Any tag naming it will do (`fr-FR`, `pt_BR`).",
             "required": true,
             "schema": {
               "type": "string"
@@ -14961,7 +15054,8 @@
                           "type": "text",
                           "format": "plain",
                           "max_length": 2500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "payout_description",
@@ -14969,7 +15063,8 @@
                           "type": "text",
                           "format": "plain",
                           "max_length": 2500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "portal_heading",
@@ -14977,7 +15072,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 250,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "portal_description",
@@ -14985,7 +15081,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "affiliation_request_bio_label",
@@ -14993,7 +15090,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 999,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15008,7 +15106,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15023,7 +15122,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 200,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "cta",
@@ -15031,7 +15131,8 @@
                           "type": "text",
                           "format": "plain",
                           "max_length": 1500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "description",
@@ -15039,7 +15140,8 @@
                           "type": "text",
                           "format": "plain",
                           "max_length": 1500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15054,7 +15156,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 200,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "comment_prompt",
@@ -15062,7 +15165,8 @@
                           "type": "text",
                           "format": "plain",
                           "max_length": 500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15077,7 +15181,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 250,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "thank_you_description",
@@ -15085,7 +15190,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 1000,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15100,7 +15206,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15115,7 +15222,8 @@
                           "type": "text",
                           "format": "liquid",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15130,7 +15238,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 250,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "portal_description",
@@ -15138,7 +15247,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15153,7 +15263,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "title",
@@ -15161,7 +15272,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 255,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "alt",
@@ -15169,7 +15281,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 255,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15184,23 +15297,26 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 200,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "description",
                           "label": "Description",
                           "type": "text",
-                          "format": "plain",
+                          "format": "html",
                           "max_length": 500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "instructions",
                           "label": "Instructions",
                           "type": "text",
-                          "format": "plain",
+                          "format": "html",
                           "max_length": 3000,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15215,7 +15331,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "title",
@@ -15223,7 +15340,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15238,7 +15356,8 @@
                           "type": "string",
                           "format": "liquid",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "body",
@@ -15246,7 +15365,8 @@
                           "type": "text",
                           "format": "liquid",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15261,7 +15381,8 @@
                           "type": "text",
                           "format": "plain",
                           "max_length": 1000,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "footer",
@@ -15269,7 +15390,8 @@
                           "type": "text",
                           "format": "plain",
                           "max_length": 1000,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15284,7 +15406,8 @@
                           "type": "text",
                           "format": "liquid",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15299,7 +15422,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 200,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "setup_fee_name",
@@ -15307,7 +15431,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15322,15 +15447,17 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 200,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "description",
                           "label": "Description",
                           "type": "text",
-                          "format": "plain",
+                          "format": "html",
                           "max_length": 2500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15345,15 +15472,17 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 200,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "description",
                           "label": "Description",
                           "type": "text",
-                          "format": "plain",
+                          "format": "html",
                           "max_length": 2500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15368,7 +15497,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 255,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "title",
@@ -15376,7 +15506,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 255,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15391,7 +15522,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 255,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "description",
@@ -15399,7 +15531,8 @@
                           "type": "text",
                           "format": "plain",
                           "max_length": 500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15412,7 +15545,7 @@
                           "name": "preservation_locales",
                           "label": "Preservation locales",
                           "type": "map",
-                          "format": "plain",
+                          "format": "liquid",
                           "max_length": null,
                           "keys": [
                             "reasons_title",
@@ -15422,6 +15555,36 @@
                             "preserve_description",
                             "preserve_button",
                             "cancel_link"
+                          ],
+                          "key_labels": [
+                            {
+                              "key": "reasons_title",
+                              "label": "Survey heading"
+                            },
+                            {
+                              "key": "reasons_description",
+                              "label": "Survey description"
+                            },
+                            {
+                              "key": "skip_link",
+                              "label": "Link that backs out"
+                            },
+                            {
+                              "key": "preserve_title",
+                              "label": "Offer heading"
+                            },
+                            {
+                              "key": "preserve_description",
+                              "label": "Offer description"
+                            },
+                            {
+                              "key": "preserve_button",
+                              "label": "Button that accepts"
+                            },
+                            {
+                              "key": "cancel_link",
+                              "label": "Link that cancels anyway"
+                            }
                           ]
                         }
                       ]
@@ -15437,7 +15600,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15452,7 +15616,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 100,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15467,7 +15632,17 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
+                        },
+                        {
+                          "name": "component_labels",
+                          "label": "Tax labels",
+                          "type": "map",
+                          "format": "plain",
+                          "max_length": null,
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15482,7 +15657,8 @@
                           "type": "text",
                           "format": "plain",
                           "max_length": 1500,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "fee_description",
@@ -15490,7 +15666,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 200,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15505,7 +15682,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": null,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     },
@@ -15520,7 +15698,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 100,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "option_2",
@@ -15528,7 +15707,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 100,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         },
                         {
                           "name": "option_3",
@@ -15536,7 +15716,8 @@
                           "type": "string",
                           "format": "plain",
                           "max_length": 100,
-                          "keys": []
+                          "keys": [],
+                          "key_labels": []
                         }
                       ]
                     }
@@ -15577,24 +15758,54 @@
               "application/json": {
                 "example": {
                   "object": "translation_schema",
-                  "record_type": "product",
-                  "label": "Product",
+                  "record_type": "subscription_protocol",
+                  "label": "Subscription protocol",
                   "fields": [
                     {
-                      "name": "name",
-                      "label": "Name",
-                      "type": "string",
-                      "format": "plain",
-                      "max_length": 200,
-                      "keys": []
-                    },
-                    {
-                      "name": "description",
-                      "label": "Description",
-                      "type": "text",
-                      "format": "plain",
-                      "max_length": 2500,
-                      "keys": []
+                      "name": "preservation_locales",
+                      "label": "Preservation locales",
+                      "type": "map",
+                      "format": "liquid",
+                      "max_length": null,
+                      "keys": [
+                        "reasons_title",
+                        "reasons_description",
+                        "skip_link",
+                        "preserve_title",
+                        "preserve_description",
+                        "preserve_button",
+                        "cancel_link"
+                      ],
+                      "key_labels": [
+                        {
+                          "key": "reasons_title",
+                          "label": "Survey heading"
+                        },
+                        {
+                          "key": "reasons_description",
+                          "label": "Survey description"
+                        },
+                        {
+                          "key": "skip_link",
+                          "label": "Link that backs out"
+                        },
+                        {
+                          "key": "preserve_title",
+                          "label": "Offer heading"
+                        },
+                        {
+                          "key": "preserve_description",
+                          "label": "Offer description"
+                        },
+                        {
+                          "key": "preserve_button",
+                          "label": "Button that accepts"
+                        },
+                        {
+                          "key": "cancel_link",
+                          "label": "Link that cancels anyway"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -15663,6 +15874,7 @@
                       },
                       "published": true,
                       "outdated": false,
+                      "synced_content": null,
                       "published_at": 1767268800,
                       "created_at": 1767268800,
                       "updated_at": 1767268800
@@ -15681,6 +15893,10 @@
                       },
                       "published": false,
                       "outdated": false,
+                      "synced_content": {
+                        "name": "Chair",
+                        "description": null
+                      },
                       "published_at": null,
                       "created_at": 1767268800,
                       "updated_at": 1767268800
@@ -15726,7 +15942,7 @@
           {
             "name": "locale",
             "in": "path",
-            "description": "The language of the translation, for example `fr`.",
+            "description": "The language of the translation, for example `fr`. Any tag naming it will do (`fr-FR`, `pt_BR`).",
             "required": true,
             "schema": {
               "type": "string"
@@ -15752,6 +15968,10 @@
                   },
                   "published": false,
                   "outdated": false,
+                  "synced_content": {
+                    "name": "Chair",
+                    "description": null
+                  },
                   "published_at": null,
                   "created_at": 1767268800,
                   "updated_at": 1767268800
@@ -15793,7 +16013,7 @@
           {
             "name": "locale",
             "in": "path",
-            "description": "The language of the translation, for example `fr`.",
+            "description": "The language of the translation, for example `fr`. Any tag naming it will do (`fr-FR`, `pt_BR`).",
             "required": true,
             "schema": {
               "type": "string"
@@ -15819,6 +16039,10 @@
                   },
                   "published": true,
                   "outdated": false,
+                  "synced_content": {
+                    "name": "Chair",
+                    "description": null
+                  },
                   "published_at": 1767268800,
                   "created_at": 1767268800,
                   "updated_at": 1767268800
@@ -15887,7 +16111,7 @@
           {
             "name": "locale",
             "in": "path",
-            "description": "The language of the translation, for example `fr`.",
+            "description": "The language of the translation, for example `fr`. Any tag naming it will do (`fr-FR`, `pt_BR`).",
             "required": true,
             "schema": {
               "type": "string"
@@ -15920,7 +16144,7 @@
           "Translations"
         ],
         "operationId": "draft_translation",
-        "description": "Has a record's translation written by machine, in the background, as a draft to review. A published translation is left as it is. The language must be one the store sells in.",
+        "description": "Has a record's translation written by machine, in the background, as a draft to review. A published translation is left as it is. The language must be one the store sells in. A store has one machine translation at a time: while a drafting run or another draft is underway (`drafting` on the progress), this answers 409.",
         "parameters": [
           {
             "name": "record_type",
@@ -15943,7 +16167,7 @@
           {
             "name": "locale",
             "in": "path",
-            "description": "The language of the translation, for example `fr`.",
+            "description": "The language of the translation, for example `fr`. Any tag naming it will do (`fr-FR`, `pt_BR`).",
             "required": true,
             "schema": {
               "type": "string"
