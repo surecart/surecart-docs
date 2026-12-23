@@ -189,6 +189,13 @@
             "type": "string",
             "description": "The language that will be used for all customer notifications, invoices, etc. Current available locales are `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`."
           },
+          "translated_locales": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The other languages this account sells in, besides `locale`. Translated content can be published in each of them. Accepts the same values as `locale`."
+          },
           "time_zone": {
             "type": "string",
             "description": "The time zone of the account. Values must be a valid IANA time zone database identifier."
@@ -531,6 +538,11 @@
               "code": {
                 "type": "string",
                 "description": "The affiliate's unique code."
+              },
+              "locale": {
+                "type": "string",
+                "nullable": true,
+                "description": "The language this affiliate is written to in – emails and the affiliate portal – when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. A tag that names no language SureCart writes in is ignored."
               },
               "commission_structure": {
                 "description": "The commission structure to use when calculating referral commissions for this specific affiliation.",
@@ -2123,6 +2135,11 @@
                 "type": "boolean",
                 "description": "If set to `true` the shipping address will be used for the billing address."
               },
+              "locale": {
+                "type": "string",
+                "nullable": true,
+                "description": "The language the customer is checking out in, as any tag (`fr`, `fr-FR`, `pt_BR`). A new customer made from this checkout is written to in it. A tag that names no language SureCart writes in is ignored."
+              },
               "currency": {
                 "type": "string",
                 "description": "Three-letter ISO currency code, in lowercase. This value will match the `Account` currency."
@@ -3314,6 +3331,11 @@
           "live_mode": {
             "type": "boolean",
             "description": "Set to `true` if this customer is in live mode, and set to `false` if it is in test mode."
+          },
+          "locale": {
+            "type": "string",
+            "nullable": true,
+            "description": "The language this customer is written to in – emails, invoices and the customer portal – when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. A tag that names no language SureCart writes in is ignored."
           },
           "last_name": {
             "type": "string",
@@ -11035,6 +11057,176 @@
           }
         ]
       },
+      "translation_body": {
+        "properties": {
+          "content": {
+            "type": "object",
+            "description": "The translated text of each field, keyed by field name. The fields a record has are listed by its translation schema. A field left out keeps what it had, and a blank field falls back to the store's own wording."
+          },
+          "published": {
+            "type": "boolean",
+            "description": "Whether customers reading in this language are served this translation. A translation that is not published is a draft."
+          }
+        }
+      },
+      "translation_response": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/model_identifiers"
+          },
+          {
+            "properties": {
+              "record_type": {
+                "type": "string",
+                "description": "The kind of record this translates, for example `product`."
+              },
+              "record_id": {
+                "type": "string",
+                "description": "The UUID of the record this translates."
+              },
+              "locale": {
+                "type": "string",
+                "description": "The language of this translation."
+              },
+              "source": {
+                "type": "boolean",
+                "description": "Whether this is the record's wording in the store's own language. The source is always published, and is written through the record's own endpoint."
+              },
+              "machine": {
+                "type": "boolean",
+                "description": "Whether this wording was last written by machine translation."
+              },
+              "content": {
+                "type": "object",
+                "description": "The text of each translated field, keyed by field name."
+              },
+              "published": {
+                "type": "boolean",
+                "description": "Whether customers reading in this language are served this translation."
+              },
+              "outdated": {
+                "type": "boolean",
+                "description": "Whether the store's own wording has changed since this translation was last written."
+              },
+              "published_at": {
+                "type": "integer",
+                "nullable": true,
+                "description": "Time at which the translation was published. Measured in seconds since the Unix epoch."
+              }
+            }
+          },
+          {
+            "$ref": "#/components/schemas/model_timestamps"
+          }
+        ]
+      },
+      "translation_progress_response": {
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "A string describing the object type returned."
+          },
+          "locale": {
+            "type": "string",
+            "description": "The language this progress is for."
+          },
+          "record_types": {
+            "type": "array",
+            "description": "How far each kind of record has got in this language.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "record_type": {
+                  "type": "string",
+                  "description": "The kind of record."
+                },
+                "total": {
+                  "type": "integer",
+                  "description": "How many records of this kind the store has."
+                },
+                "missing": {
+                  "type": "integer",
+                  "description": "How many have no translation in this language."
+                },
+                "outdated": {
+                  "type": "integer",
+                  "description": "How many have a translation written before the store's own wording last changed."
+                },
+                "draft": {
+                  "type": "integer",
+                  "description": "How many have a translation that is not published."
+                },
+                "published": {
+                  "type": "integer",
+                  "description": "How many have a published translation that is up to date."
+                }
+              }
+            }
+          }
+        }
+      },
+      "translation_schema_response": {
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "A string describing the object type returned."
+          },
+          "record_type": {
+            "type": "string",
+            "description": "The kind of record, as used in the translation endpoints."
+          },
+          "label": {
+            "type": "string",
+            "description": "A name for this kind of record."
+          },
+          "fields": {
+            "type": "array",
+            "description": "The fields of this kind of record that can be translated.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The key of this field in a translation's `content`."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "A name for this field."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "string",
+                    "text",
+                    "map"
+                  ],
+                  "description": "What the field holds. `string` is one line, `text` is long text, and `map` is several texts keyed by the field's `keys`."
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "plain",
+                    "liquid"
+                  ],
+                  "description": "Whether the text is a Liquid template. The Liquid tags of a template must be kept as they are in a translation."
+                },
+                "max_length": {
+                  "type": "integer",
+                  "nullable": true,
+                  "description": "The most characters the field may hold."
+                },
+                "keys": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The keys of a `map` field. Empty for any other field."
+                }
+              }
+            }
+          }
+        }
+      },
       "upsell_base": {
         "allOf": [
           {
@@ -12071,6 +12263,18 @@
       "description": "A tracking represents the tracking number information from a shipping courier."
     },
     {
+      "name": "Translation Progress",
+      "description": "Translation progress says how far a store has got with one of the languages it sells in, kind of record by kind, and has what is missing drafted by machine."
+    },
+    {
+      "name": "Translation Schemas",
+      "description": "A translation schema describes the fields of one kind of record that can be translated, what each field holds and how long it may be. Use it to draw a translation form for any kind of record without knowing the kinds beforehand."
+    },
+    {
+      "name": "Translations",
+      "description": "A translation is the wording of a record in one language. The wording in the store's own language is the source. Any other language is a draft until it is published, and customers are only ever served published translations.\nTo read any resource in a customer's language, send `locale` as a query parameter on its own endpoint."
+    },
+    {
       "name": "Upsell Funnels",
       "description": "An upsell funnel represents a group of upsells that will be presented to customers after checkout in a specific order."
     },
@@ -12133,6 +12337,7 @@
                   "name": "Test Account",
                   "slug": "test-account",
                   "time_zone": "Etc/UTC",
+                  "translated_locales": [],
                   "url": null,
                   "plan": {
                     "free": true,
@@ -12202,6 +12407,7 @@
                   "name": "New Account Name",
                   "slug": "test-account",
                   "time_zone": "Etc/UTC",
+                  "translated_locales": [],
                   "url": null,
                   "plan": {
                     "free": true,
@@ -14358,6 +14564,1395 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/translation_progress/{locale}": {
+      "get": {
+        "summary": "Retrieve",
+        "tags": [
+          "Translation Progress"
+        ],
+        "operationId": "retrieve_translation_progress",
+        "description": "Retrieves how far each kind of record has got in one of the languages the store sells in.",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "path",
+            "description": "The language of the translation, for example `fr`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "object": "translation_progress",
+                  "locale": "fr",
+                  "record_types": [
+                    {
+                      "record_type": "affiliation_protocol",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "auto_fee",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "bump",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "cancellation_reason",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "checkout_portal_protocol",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "coupon",
+                      "total": 2,
+                      "missing": 2,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "customer_notification_protocol",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "customer_portal_protocol",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "download",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "manual_payment_method",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "media",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "notification_template",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "order_protocol",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "order_statement_template",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "price",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "product",
+                      "total": 1,
+                      "missing": 1,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "product_collection",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "product_media",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "shipping_method",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "subscription_protocol",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "swap",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "tax_override",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "tax_registration",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "upsell",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "variant_option",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    },
+                    {
+                      "record_type": "variant_version",
+                      "total": 0,
+                      "missing": 0,
+                      "outdated": 0,
+                      "draft": 0,
+                      "published": 0
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/translation_progress_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/translation_progress/{locale}/{record_type}": {
+      "get": {
+        "summary": "List records",
+        "tags": [
+          "Translation Progress"
+        ],
+        "operationId": "listrecords_translation_progress",
+        "description": "Returns the records of one kind with where each stands in the language.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "A limit on the number of items to be returned, between 1 and 100.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page of items you want returned.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only return records in this state. One of `missing`, `outdated`, `draft` or `published`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "path",
+            "description": "The language of the translation, for example `fr`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_type",
+            "in": "path",
+            "description": "The kind of record, for example `product`. Every kind is listed by the translation schemas endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "object": "list",
+                  "pagination": {
+                    "count": 1,
+                    "limit": 20,
+                    "page": 1,
+                    "url": "/v1/translation_progress/fr/product"
+                  },
+                  "data": [
+                    {
+                      "object": "translatable_record",
+                      "record_type": "product",
+                      "id": "d13beb4a-90ec-4769-8985-387559451370",
+                      "label": "Chair",
+                      "status": "missing"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/list_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/translation_progress/{locale}/draft": {
+      "post": {
+        "summary": "Draft",
+        "tags": [
+          "Translation Progress"
+        ],
+        "operationId": "draft_translation_progress",
+        "description": "Has every record with no translation in the language drafted by machine, in the background. Send `record_types` to keep it to some kinds of record.",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "path",
+            "description": "The language of the translation, for example `fr`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      }
+    },
+    "/v1/translation_schemas": {
+      "get": {
+        "summary": "List",
+        "tags": [
+          "Translation Schemas"
+        ],
+        "operationId": "list_translation_schema",
+        "description": "Returns the translation schema of every kind of record.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "object": "list",
+                  "pagination": {
+                    "count": 26,
+                    "limit": null,
+                    "page": null,
+                    "url": null
+                  },
+                  "data": [
+                    {
+                      "object": "translation_schema",
+                      "record_type": "affiliation_protocol",
+                      "label": "Affiliation protocol",
+                      "fields": [
+                        {
+                          "name": "description",
+                          "label": "Description",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 2500,
+                          "keys": []
+                        },
+                        {
+                          "name": "payout_description",
+                          "label": "Payout description",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 2500,
+                          "keys": []
+                        },
+                        {
+                          "name": "portal_heading",
+                          "label": "Portal heading",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 250,
+                          "keys": []
+                        },
+                        {
+                          "name": "portal_description",
+                          "label": "Portal description",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 500,
+                          "keys": []
+                        },
+                        {
+                          "name": "affiliation_request_bio_label",
+                          "label": "Affiliation request bio label",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 999,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "auto_fee",
+                      "label": "Auto fee",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "label": "Name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": null,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "bump",
+                      "label": "Bump",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "label": "Name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 200,
+                          "keys": []
+                        },
+                        {
+                          "name": "cta",
+                          "label": "Cta",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 1500,
+                          "keys": []
+                        },
+                        {
+                          "name": "description",
+                          "label": "Description",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 1500,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "cancellation_reason",
+                      "label": "Cancellation reason",
+                      "fields": [
+                        {
+                          "name": "label",
+                          "label": "Label",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 200,
+                          "keys": []
+                        },
+                        {
+                          "name": "comment_prompt",
+                          "label": "Comment prompt",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 500,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "checkout_portal_protocol",
+                      "label": "Checkout portal protocol",
+                      "fields": [
+                        {
+                          "name": "thank_you_heading",
+                          "label": "Thank you heading",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 250,
+                          "keys": []
+                        },
+                        {
+                          "name": "thank_you_description",
+                          "label": "Thank you description",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 1000,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "coupon",
+                      "label": "Coupon",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "label": "Name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": null,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "customer_notification_protocol",
+                      "label": "Customer notification protocol",
+                      "fields": [
+                        {
+                          "name": "email_footer",
+                          "label": "Email footer",
+                          "type": "text",
+                          "format": "liquid",
+                          "max_length": null,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "customer_portal_protocol",
+                      "label": "Customer portal protocol",
+                      "fields": [
+                        {
+                          "name": "portal_heading",
+                          "label": "Portal heading",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 250,
+                          "keys": []
+                        },
+                        {
+                          "name": "portal_description",
+                          "label": "Portal description",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 500,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "download",
+                      "label": "Download",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "label": "Name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": null,
+                          "keys": []
+                        },
+                        {
+                          "name": "title",
+                          "label": "Title",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 255,
+                          "keys": []
+                        },
+                        {
+                          "name": "alt",
+                          "label": "Alt",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 255,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "manual_payment_method",
+                      "label": "Manual payment method",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "label": "Name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 200,
+                          "keys": []
+                        },
+                        {
+                          "name": "description",
+                          "label": "Description",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 500,
+                          "keys": []
+                        },
+                        {
+                          "name": "instructions",
+                          "label": "Instructions",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 3000,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "media",
+                      "label": "Media",
+                      "fields": [
+                        {
+                          "name": "alt",
+                          "label": "Alt",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": null,
+                          "keys": []
+                        },
+                        {
+                          "name": "title",
+                          "label": "Title",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": null,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "notification_template",
+                      "label": "Notification template",
+                      "fields": [
+                        {
+                          "name": "subject",
+                          "label": "Subject",
+                          "type": "string",
+                          "format": "liquid",
+                          "max_length": null,
+                          "keys": []
+                        },
+                        {
+                          "name": "body",
+                          "label": "Body",
+                          "type": "text",
+                          "format": "liquid",
+                          "max_length": null,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "order_protocol",
+                      "label": "Order protocol",
+                      "fields": [
+                        {
+                          "name": "memo",
+                          "label": "Memo",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 1000,
+                          "keys": []
+                        },
+                        {
+                          "name": "footer",
+                          "label": "Footer",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 1000,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "order_statement_template",
+                      "label": "Order statement template",
+                      "fields": [
+                        {
+                          "name": "body",
+                          "label": "Body",
+                          "type": "text",
+                          "format": "liquid",
+                          "max_length": null,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "price",
+                      "label": "Price",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "label": "Name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 200,
+                          "keys": []
+                        },
+                        {
+                          "name": "setup_fee_name",
+                          "label": "Setup fee name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": null,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "product",
+                      "label": "Product",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "label": "Name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 200,
+                          "keys": []
+                        },
+                        {
+                          "name": "description",
+                          "label": "Description",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 2500,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "product_collection",
+                      "label": "Product collection",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "label": "Name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 200,
+                          "keys": []
+                        },
+                        {
+                          "name": "description",
+                          "label": "Description",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 2500,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "product_media",
+                      "label": "Product media",
+                      "fields": [
+                        {
+                          "name": "alt",
+                          "label": "Alt",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 255,
+                          "keys": []
+                        },
+                        {
+                          "name": "title",
+                          "label": "Title",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 255,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "shipping_method",
+                      "label": "Shipping method",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "label": "Name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 255,
+                          "keys": []
+                        },
+                        {
+                          "name": "description",
+                          "label": "Description",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 500,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "subscription_protocol",
+                      "label": "Subscription protocol",
+                      "fields": [
+                        {
+                          "name": "preservation_locales",
+                          "label": "Preservation locales",
+                          "type": "map",
+                          "format": "plain",
+                          "max_length": null,
+                          "keys": [
+                            "reasons_title",
+                            "reasons_description",
+                            "skip_link",
+                            "preserve_title",
+                            "preserve_description",
+                            "preserve_button",
+                            "cancel_link"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "swap",
+                      "label": "Swap",
+                      "fields": [
+                        {
+                          "name": "description",
+                          "label": "Description",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 500,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "tax_override",
+                      "label": "Tax override",
+                      "fields": [
+                        {
+                          "name": "label",
+                          "label": "Label",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 100,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "tax_registration",
+                      "label": "Tax registration",
+                      "fields": [
+                        {
+                          "name": "label",
+                          "label": "Label",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": null,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "upsell",
+                      "label": "Upsell",
+                      "fields": [
+                        {
+                          "name": "title",
+                          "label": "Title",
+                          "type": "text",
+                          "format": "plain",
+                          "max_length": 1500,
+                          "keys": []
+                        },
+                        {
+                          "name": "fee_description",
+                          "label": "Fee description",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 200,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "variant_option",
+                      "label": "Variant option",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "label": "Name",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": null,
+                          "keys": []
+                        }
+                      ]
+                    },
+                    {
+                      "object": "translation_schema",
+                      "record_type": "variant_version",
+                      "label": "Variant version",
+                      "fields": [
+                        {
+                          "name": "option_1",
+                          "label": "Option 1",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 100,
+                          "keys": []
+                        },
+                        {
+                          "name": "option_2",
+                          "label": "Option 2",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 100,
+                          "keys": []
+                        },
+                        {
+                          "name": "option_3",
+                          "label": "Option 3",
+                          "type": "string",
+                          "format": "plain",
+                          "max_length": 100,
+                          "keys": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/list_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/translation_schemas/{record_type}": {
+      "get": {
+        "summary": "Retrieve",
+        "tags": [
+          "Translation Schemas"
+        ],
+        "operationId": "retrieve_translation_schema",
+        "description": "Retrieves the translation schema of one kind of record.",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "path",
+            "description": "The kind of record, for example `product`. Every kind is listed by the translation schemas endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "object": "translation_schema",
+                  "record_type": "product",
+                  "label": "Product",
+                  "fields": [
+                    {
+                      "name": "name",
+                      "label": "Name",
+                      "type": "string",
+                      "format": "plain",
+                      "max_length": 200,
+                      "keys": []
+                    },
+                    {
+                      "name": "description",
+                      "label": "Description",
+                      "type": "text",
+                      "format": "plain",
+                      "max_length": 2500,
+                      "keys": []
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/translation_schema_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/translations/{record_type}/{record_id}": {
+      "get": {
+        "summary": "List",
+        "tags": [
+          "Translations"
+        ],
+        "operationId": "list_translation",
+        "description": "Returns the record's own wording, and every language the store sells in that the record is written in. One the store has stopped selling in is left out.",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "path",
+            "description": "The kind of record, for example `product`. Every kind is listed by the translation schemas endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "description": "The UUID of the record.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "object": "list",
+                  "pagination": {
+                    "count": 2,
+                    "limit": null,
+                    "page": null,
+                    "url": null
+                  },
+                  "data": [
+                    {
+                      "id": "9de338db-d8a8-4acf-b9f4-54ee056fe150",
+                      "object": "translation",
+                      "record_type": "product",
+                      "record_id": "15b7161b-7a7d-4530-9004-1b40b2ca3ddb",
+                      "locale": "en",
+                      "source": true,
+                      "machine": false,
+                      "content": {
+                        "name": "Chair",
+                        "description": null
+                      },
+                      "published": true,
+                      "outdated": false,
+                      "published_at": 1767268800,
+                      "created_at": 1767268800,
+                      "updated_at": 1767268800
+                    },
+                    {
+                      "id": "d327821f-645c-4ce8-bff8-37b55ca973ce",
+                      "object": "translation",
+                      "record_type": "product",
+                      "record_id": "15b7161b-7a7d-4530-9004-1b40b2ca3ddb",
+                      "locale": "fr",
+                      "source": false,
+                      "machine": false,
+                      "content": {
+                        "name": "Chaise",
+                        "description": null
+                      },
+                      "published": false,
+                      "outdated": false,
+                      "published_at": null,
+                      "created_at": 1767268800,
+                      "updated_at": 1767268800
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/list_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/translations/{record_type}/{record_id}/{locale}": {
+      "get": {
+        "summary": "Retrieve",
+        "tags": [
+          "Translations"
+        ],
+        "operationId": "retrieve_translation",
+        "description": "Retrieves a record's translation in one language.",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "path",
+            "description": "The kind of record, for example `product`. Every kind is listed by the translation schemas endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "description": "The UUID of the record.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "path",
+            "description": "The language of the translation, for example `fr`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "0b433111-74c7-4b87-a1db-403cae7b8407",
+                  "object": "translation",
+                  "record_type": "product",
+                  "record_id": "8c106e76-44e8-44bc-8050-d2b408c0f144",
+                  "locale": "fr",
+                  "source": false,
+                  "machine": false,
+                  "content": {
+                    "name": "Chaise",
+                    "description": null
+                  },
+                  "published": false,
+                  "outdated": false,
+                  "published_at": null,
+                  "created_at": 1767268800,
+                  "updated_at": 1767268800
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/translation_response"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update",
+        "tags": [
+          "Translations"
+        ],
+        "operationId": "update_translation",
+        "description": "Writes a record's translation in one language, creating it if there is none, and publishes or unpublishes it when `published` is sent. Sent without `content`, a translation not yet written is 404.",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "path",
+            "description": "The kind of record, for example `product`. Every kind is listed by the translation schemas endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "description": "The UUID of the record.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "path",
+            "description": "The language of the translation, for example `fr`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "2846557b-4c17-4e27-9eca-bfaa3f042fbe",
+                  "object": "translation",
+                  "record_type": "product",
+                  "record_id": "91f36d8e-2b5e-45ef-b35c-f0137cc35d77",
+                  "locale": "fr",
+                  "source": false,
+                  "machine": false,
+                  "content": {
+                    "name": "Chaise",
+                    "description": "En bois"
+                  },
+                  "published": true,
+                  "outdated": false,
+                  "published_at": 1767268800,
+                  "created_at": 1767268800,
+                  "updated_at": 1767268800
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/translation_response"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "translation": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/translation_body"
+                      }
+                    ]
+                  }
+                },
+                "example": {
+                  "translation": {
+                    "content": {
+                      "name": "Chaise",
+                      "description": "En bois"
+                    },
+                    "published": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete",
+        "tags": [
+          "Translations"
+        ],
+        "operationId": "delete_translation",
+        "description": "Deletes a record's translation in one language. Customers reading in that language are served the store's own wording.",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "path",
+            "description": "The kind of record, for example `product`. Every kind is listed by the translation schemas endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "description": "The UUID of the record.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "path",
+            "description": "The language of the translation, for example `fr`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "5fbc2d11-9571-45ec-b157-71359712758f",
+                  "object": "translation",
+                  "deleted": true
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/model_destroy_response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/translations/{record_type}/{record_id}/{locale}/draft": {
+      "post": {
+        "summary": "Draft",
+        "tags": [
+          "Translations"
+        ],
+        "operationId": "draft_translation",
+        "description": "Has a record's translation written by machine, in the background, as a draft to review. A published translation is left as it is. The language must be one the store sells in.",
+        "parameters": [
+          {
+            "name": "record_type",
+            "in": "path",
+            "description": "The kind of record, for example `product`. Every kind is listed by the translation schemas endpoint.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "description": "The UUID of the record.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "path",
+            "description": "The language of the translation, for example `fr`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted"
           }
         }
       }

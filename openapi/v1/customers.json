@@ -189,6 +189,13 @@
             "type": "string",
             "description": "The language that will be used for all customer notifications, invoices, etc. Current available locales are `en`, `bg`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pl`, `pt`, `pt_br`."
           },
+          "translated_locales": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The other languages this account sells in, besides `locale`. Translated content can be published in each of them. Accepts the same values as `locale`."
+          },
           "time_zone": {
             "type": "string",
             "description": "The time zone of the account. Values must be a valid IANA time zone database identifier."
@@ -531,6 +538,11 @@
               "code": {
                 "type": "string",
                 "description": "The affiliate's unique code."
+              },
+              "locale": {
+                "type": "string",
+                "nullable": true,
+                "description": "The language this affiliate is written to in – emails and the affiliate portal – when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. A tag that names no language SureCart writes in is ignored."
               },
               "commission_structure": {
                 "description": "The commission structure to use when calculating referral commissions for this specific affiliation.",
@@ -2123,6 +2135,11 @@
                 "type": "boolean",
                 "description": "If set to `true` the shipping address will be used for the billing address."
               },
+              "locale": {
+                "type": "string",
+                "nullable": true,
+                "description": "The language the customer is checking out in, as any tag (`fr`, `fr-FR`, `pt_BR`). A new customer made from this checkout is written to in it. A tag that names no language SureCart writes in is ignored."
+              },
               "currency": {
                 "type": "string",
                 "description": "Three-letter ISO currency code, in lowercase. This value will match the `Account` currency."
@@ -3314,6 +3331,11 @@
           "live_mode": {
             "type": "boolean",
             "description": "Set to `true` if this customer is in live mode, and set to `false` if it is in test mode."
+          },
+          "locale": {
+            "type": "string",
+            "nullable": true,
+            "description": "The language this customer is written to in – emails, invoices and the customer portal – when it is one the account sells in (see the account's `locale` and `translated_locales`). When `null`, the account's own `locale` is used. A tag that names no language SureCart writes in is ignored."
           },
           "last_name": {
             "type": "string",
@@ -11035,6 +11057,176 @@
           }
         ]
       },
+      "translation_body": {
+        "properties": {
+          "content": {
+            "type": "object",
+            "description": "The translated text of each field, keyed by field name. The fields a record has are listed by its translation schema. A field left out keeps what it had, and a blank field falls back to the store's own wording."
+          },
+          "published": {
+            "type": "boolean",
+            "description": "Whether customers reading in this language are served this translation. A translation that is not published is a draft."
+          }
+        }
+      },
+      "translation_response": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/model_identifiers"
+          },
+          {
+            "properties": {
+              "record_type": {
+                "type": "string",
+                "description": "The kind of record this translates, for example `product`."
+              },
+              "record_id": {
+                "type": "string",
+                "description": "The UUID of the record this translates."
+              },
+              "locale": {
+                "type": "string",
+                "description": "The language of this translation."
+              },
+              "source": {
+                "type": "boolean",
+                "description": "Whether this is the record's wording in the store's own language. The source is always published, and is written through the record's own endpoint."
+              },
+              "machine": {
+                "type": "boolean",
+                "description": "Whether this wording was last written by machine translation."
+              },
+              "content": {
+                "type": "object",
+                "description": "The text of each translated field, keyed by field name."
+              },
+              "published": {
+                "type": "boolean",
+                "description": "Whether customers reading in this language are served this translation."
+              },
+              "outdated": {
+                "type": "boolean",
+                "description": "Whether the store's own wording has changed since this translation was last written."
+              },
+              "published_at": {
+                "type": "integer",
+                "nullable": true,
+                "description": "Time at which the translation was published. Measured in seconds since the Unix epoch."
+              }
+            }
+          },
+          {
+            "$ref": "#/components/schemas/model_timestamps"
+          }
+        ]
+      },
+      "translation_progress_response": {
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "A string describing the object type returned."
+          },
+          "locale": {
+            "type": "string",
+            "description": "The language this progress is for."
+          },
+          "record_types": {
+            "type": "array",
+            "description": "How far each kind of record has got in this language.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "record_type": {
+                  "type": "string",
+                  "description": "The kind of record."
+                },
+                "total": {
+                  "type": "integer",
+                  "description": "How many records of this kind the store has."
+                },
+                "missing": {
+                  "type": "integer",
+                  "description": "How many have no translation in this language."
+                },
+                "outdated": {
+                  "type": "integer",
+                  "description": "How many have a translation written before the store's own wording last changed."
+                },
+                "draft": {
+                  "type": "integer",
+                  "description": "How many have a translation that is not published."
+                },
+                "published": {
+                  "type": "integer",
+                  "description": "How many have a published translation that is up to date."
+                }
+              }
+            }
+          }
+        }
+      },
+      "translation_schema_response": {
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "A string describing the object type returned."
+          },
+          "record_type": {
+            "type": "string",
+            "description": "The kind of record, as used in the translation endpoints."
+          },
+          "label": {
+            "type": "string",
+            "description": "A name for this kind of record."
+          },
+          "fields": {
+            "type": "array",
+            "description": "The fields of this kind of record that can be translated.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The key of this field in a translation's `content`."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "A name for this field."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "string",
+                    "text",
+                    "map"
+                  ],
+                  "description": "What the field holds. `string` is one line, `text` is long text, and `map` is several texts keyed by the field's `keys`."
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "plain",
+                    "liquid"
+                  ],
+                  "description": "Whether the text is a Liquid template. The Liquid tags of a template must be kept as they are in a translation."
+                },
+                "max_length": {
+                  "type": "integer",
+                  "nullable": true,
+                  "description": "The most characters the field may hold."
+                },
+                "keys": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The keys of a `map` field. Empty for any other field."
+                }
+              }
+            }
+          }
+        }
+      },
       "upsell_base": {
         "allOf": [
           {
@@ -12071,6 +12263,18 @@
       "description": "A tracking represents the tracking number information from a shipping courier."
     },
     {
+      "name": "Translation Progress",
+      "description": "Translation progress says how far a store has got with one of the languages it sells in, kind of record by kind, and has what is missing drafted by machine."
+    },
+    {
+      "name": "Translation Schemas",
+      "description": "A translation schema describes the fields of one kind of record that can be translated, what each field holds and how long it may be. Use it to draw a translation form for any kind of record without knowing the kinds beforehand."
+    },
+    {
+      "name": "Translations",
+      "description": "A translation is the wording of a record in one language. The wording in the store's own language is the source. Any other language is a draft until it is published, and customers are only ever served published translations.\nTo read any resource in a customer's language, send `locale` as a query parameter on its own endpoint."
+    },
+    {
       "name": "Upsell Funnels",
       "description": "An upsell funnel represents a group of upsells that will be presented to customers after checkout in a specific order."
     },
@@ -12713,6 +12917,7 @@
                       "indexed": true,
                       "last_name": null,
                       "live_mode": true,
+                      "locale": null,
                       "metadata": {},
                       "name": null,
                       "phone": null,
@@ -12761,6 +12966,7 @@
                   "indexed": true,
                   "last_name": "Customer",
                   "live_mode": true,
+                  "locale": null,
                   "metadata": {},
                   "name": "Test Customer",
                   "phone": null,
@@ -12842,6 +13048,7 @@
                   "indexed": true,
                   "last_name": null,
                   "live_mode": true,
+                  "locale": null,
                   "metadata": {},
                   "name": null,
                   "phone": null,
@@ -12906,6 +13113,7 @@
                   "indexed": true,
                   "last_name": "Customer",
                   "live_mode": true,
+                  "locale": null,
                   "metadata": {},
                   "name": "Updated Customer",
                   "phone": null,
